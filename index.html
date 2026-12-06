@@ -20,7 +20,7 @@
 }
 
 * { box-sizing: border-box; }
-html { overscroll-behavior-y: none; }
+html { overscroll-behavior-y: none; scrollbar-gutter: stable; } /* a tall card must not toggle the scrollbar and narrow the page */
 html, body { margin: 0; }
 body { min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chars { font-family: var(--serif); font-weight: 500; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }
 .chars .ch { color: var(--faint); transition: color .12s; border-radius: 2px; }
 .chars .ch.done { color: var(--ink); }
-.chars .ch.cur { color: var(--ink); box-shadow: 0 .09em 0 0 var(--accent); }
+.chars .ch.cur { color: var(--accent); box-shadow: 0 .09em 0 0 var(--accent); }
 .chars .ch.err { animation: nope .28s; }
 @keyframes nope { 30% { color: var(--accent); transform: translateX(-2px); } 60% { transform: translateX(2px); } }
 
@@ -74,6 +74,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .readout.solo dd { font-size: clamp(2.2rem, 5vw, 3.4rem); }
 .stage.finished .readout dd.main { color: var(--accent); }
 .note { margin: 1.2rem 0 0; min-height: 1.5em; color: var(--accent); font-size: 1rem; }
+.daily-num { margin: 0 0 .7rem; font-family: var(--serif); font-size: 1.5rem; color: var(--accent); }
+.page { position: relative; }
+/* Out of flow in every mode: the card can never resize or re-center anything else. Narrow: JS sets top just under the stats. */
+.intervals { position: absolute; left: 0; right: 0; margin: 0 auto; width: min(520px, calc(100% - 2rem)); text-align: left; padding: 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); display: flex; flex-direction: column; max-height: min(30rem, 70dvh); min-width: 0; }
+.intervals.side { max-height: none; margin: 0; right: auto; }
+.intervals.side #iv-list { flex: 1 1 auto; }
+/* Squircle corners: only takes effect where border-radius is non-zero; browsers without corner-shape keep the circular radius. */
+*, *::before, *::after { corner-shape: squircle; }
+.iv-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.iv-head h2 { margin: 0; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.iv-head .btn { padding: .3rem .6rem; font-size: .76rem; }
+#iv-list { list-style: none; margin: 0; padding: 0 .4rem 0 0; overflow-y: auto; min-height: 0; overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
+#iv-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px dashed var(--line); font-family: var(--serif); }
 .loading { color: var(--mute); font-family: var(--serif); font-style: italic; font-size: 1.3rem; text-align: center; }
 .date { margin: 2rem 0 0; color: var(--mute); font-size: .82rem; text-align: center; }
 .ref { margin: 3rem 0 0; text-align: center; color: var(--mute); font-size: 1.02rem; }
@@ -145,18 +158,25 @@ html.reduce-motion .rubber-surface { transform: none !important; translate: none
 
 <main class="page">
   <div class="view" id="view-alphabet">
+    <div class="run-row" id="row-alphabet">
     <section class="stage" id="stage-alphabet" aria-label="Type the alphabet">
       <p class="hint" id="a-hint" aria-live="polite"></p>
       <div class="chars alphabet" id="alphabet" aria-label="The alphabet"></div>
       <dl class="readout solo"><div><dt class="sr">Time</dt><dd class="main" id="a-time">0.00s</dd></div></dl>
       <p class="note" id="a-note"></p>
     </section>
+    <aside class="intervals" id="iv" aria-label="Letter intervals" hidden>
+      <div class="iv-head"><h2>Letter intervals</h2><button class="btn" id="iv-sort" type="button"></button></div>
+      <ol id="iv-list" class="stats-body" tabindex="0"></ol>
+    </aside>
+    </div>
         <p class="ref">My best time: 1.3822s!</p>
   </div>
 
   <div class="view" id="view-daily" hidden>
     <p class="loading" id="d-loading">Writing today’s sentences…</p>
     <section class="stage" id="stage-daily" aria-label="Daily Dash" hidden>
+      <p class="daily-num" id="d-num"></p>
       <p class="hint" id="d-hint" aria-live="polite"></p>
       <div class="chars sentences" id="d-text"></div>
       <dl class="readout">
@@ -174,6 +194,7 @@ html.reduce-motion .rubber-surface { transform: none !important; translate: none
       <p class="hint" style="text-align:center">Choose a practice</p>
       <div class="grid" id="p-grid"></div>
     </section>
+    <div class="run-row" id="row-practice">
     <section class="stage" id="stage-practice" aria-label="Practice" hidden>
       <p class="back"><a href="#practice">← All practices</a></p>
       <p class="hint" id="p-hint" aria-live="polite"></p>
@@ -181,6 +202,7 @@ html.reduce-motion .rubber-surface { transform: none !important; translate: none
       <dl class="readout solo"><div><dt class="sr">Time</dt><dd class="main" id="p-time">0.0000s</dd></div></dl>
       <p class="note" id="p-note"></p>
     </section>
+    </div>
   </div>
 
   <section class="stats stats-body" id="stats" aria-label="Statistics">
@@ -501,13 +523,15 @@ var DailyGen = (function () {
     var seed = seedFromDate(date), start = pickStart(seed);
     return { date: dateKey(date), seed: seed, start: start, sentences: generateFor(seed, start) };
   }
-  return { generate: forDate, seedFromDate: seedFromDate, dateKey: dateKey };
+  // Local calendar days since 2026-12-06, +1. Uses UTC midnights of the local Y/M/D so DST can't skew the count.
+  function dailyNumber(d) { return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 6)) / 864e5) + 1; }
+  return { generate: forDate, seedFromDate: seedFromDate, dateKey: dateKey, dailyNumber: dailyNumber };
 })();
 
 var Store = (function () {
   var PREFIX = 'alphabetdash:v1:', MODES = ['alphabet', 'daily'], KEEP = 50;
   function blank() {
-    return { best: null, bestWpm: null, bestAcc: null, runs: 0, total: 0, rated: 0, totalWpm: 0, totalAcc: 0, avgWpm: null, avgAcc: null, history: [] };
+    return { best: null, bestWpm: null, bestAcc: null, runs: 0, avg: null, rated: 0, totalWpm: 0, totalAcc: 0, avgWpm: null, avgAcc: null };
   }
   function updateAverages(s) {
     s.avgWpm = s.rated ? s.totalWpm / s.rated : null;
@@ -518,15 +542,14 @@ var Store = (function () {
   function clean(r) {
     var s = blank();
     s.best = num(r.best); s.bestWpm = num(r.bestWpm); s.bestAcc = num(r.bestAcc);
-    s.runs = Math.floor(num(r.runs) || 0); s.total = num(r.total) || 0;
-    if (Array.isArray(r.history)) {
-      s.history = r.history.slice(-KEEP).filter(function (h) { return h && num(h.time) !== null; })
-        .map(function (h) { return { time: h.time, wpm: num(h.wpm), acc: num(h.acc), at: num(h.at) }; });
-    }
+    s.runs = Math.floor(num(r.runs) || 0);
+    // legacy files had total (sum of times) instead of avg
+    s.avg = num(r.avg) !== null ? r.avg : s.runs && num(r.total) !== null ? r.total / s.runs : null;
+    if (!s.runs) s.avg = null;
     s.rated = Math.floor(num(r.rated) || 0); s.totalWpm = num(r.totalWpm) || 0; s.totalAcc = num(r.totalAcc) || 0;
-    if (!s.rated) {
-      s.history.forEach(function (h) {
-        if (h.wpm !== null && h.acc !== null) { s.rated++; s.totalWpm += h.wpm; s.totalAcc += h.acc; }
+    if (!s.rated && Array.isArray(r.history)) { // legacy backfill
+      r.history.forEach(function (h) {
+        if (h && num(h.wpm) !== null && num(h.acc) !== null) { s.rated++; s.totalWpm += h.wpm; s.totalAcc += h.acc; }
       });
     }
     updateAverages(s);
@@ -543,43 +566,43 @@ var Store = (function () {
     if (isBest) s.best = r.time;
     if (r.wpm != null && (s.bestWpm === null || r.wpm > s.bestWpm)) s.bestWpm = r.wpm;
     if (r.acc != null && (s.bestAcc === null || r.acc > s.bestAcc)) s.bestAcc = r.acc;
-    s.runs++; s.total += r.time;
+    s.avg = s.runs ? (s.avg * s.runs + r.time) / (s.runs + 1) : r.time;
+    s.runs++;
     if (r.wpm != null && r.acc != null) { s.rated++; s.totalWpm += r.wpm; s.totalAcc += r.acc; }
     updateAverages(s);
-    s.history.push({ time: r.time, wpm: r.wpm == null ? null : r.wpm, acc: r.acc == null ? null : r.acc, at: Date.now() });
-    s.history = s.history.slice(-KEEP);
     save(mode, s);
     return { stats: s, isBest: isBest };
   }
-  function average(s) { return s.runs ? s.total / s.runs : null; }
-  var LIST_KEY = PREFIX + 'practice-list', P = 'practice:', DEFAULTS = ['abcde', 'hijklmnop', 'qrstuvwxyz'], MAX_CUSTOM = 60;
+  function average(s) { return s.avg; }
+  // The full practice list (defaults included) is stored once any change is made, so defaults can be deleted too.
+  var LIST_KEY = PREFIX + 'practice-all', OLD_KEY = PREFIX + 'practice-list', P = 'practice:', DEFAULTS = ['abcdefg', 'hijklmnop', 'qrstuvwxyz'], MAX_PRACTICES = 63;
   function validPractice(t) { return typeof t === 'string' && /^[a-z]{1,30}$/.test(t); }
-  function customList() {
+  function sane(a) {
     var out = [];
-    try {
-      var a = JSON.parse(localStorage.getItem(LIST_KEY));
-      if (Array.isArray(a)) a.forEach(function (t) {
-        if (validPractice(t) && DEFAULTS.indexOf(t) < 0 && out.indexOf(t) < 0 && out.length < MAX_CUSTOM) out.push(t);
-      });
-    } catch (e) {  }
+    if (Array.isArray(a)) a.forEach(function (t) { if (validPractice(t) && out.indexOf(t) < 0 && out.length < MAX_PRACTICES) out.push(t); });
     return out;
   }
-  function writeList(list) { try { localStorage.setItem(LIST_KEY, JSON.stringify(list)); } catch (e) {  } }
-  function practices() {
-    return DEFAULTS.map(function (t) { return { text: t, builtin: true }; })
-      .concat(customList().map(function (t) { return { text: t, builtin: false }; }));
+  function list() {
+    try {
+      var a = JSON.parse(localStorage.getItem(LIST_KEY));
+      if (Array.isArray(a)) return sane(a);
+      var old = JSON.parse(localStorage.getItem(OLD_KEY)); // older versions stored only custom practices
+      return sane(DEFAULTS.concat(Array.isArray(old) ? old : []));
+    } catch (e) { return DEFAULTS.slice(); }
   }
+  function writeList(l) { try { localStorage.setItem(LIST_KEY, JSON.stringify(l)); } catch (e) {  } }
+  function practices() { return list().map(function (t) { return { text: t }; }); }
   function addPractice(input) {
     var t = String(input).toLowerCase().replace(/[^a-z]/g, '');
     if (!validPractice(t)) throw new Error('Enter 1 to 30 letters (a–z).');
-    var list = customList();
-    if (DEFAULTS.indexOf(t) >= 0 || list.indexOf(t) >= 0) throw new Error('That practice already exists.');
-    if (list.length >= MAX_CUSTOM) throw new Error('Too many custom practices. Delete one first.');
-    list.push(t); writeList(list);
+    var l = list();
+    if (l.indexOf(t) >= 0) throw new Error('That practice already exists.');
+    if (l.length >= MAX_PRACTICES) throw new Error('Too many practices. Delete one first.');
+    l.push(t); writeList(l);
     return t;
   }
   function deletePractice(t) {
-    writeList(customList().filter(function (x) { return x !== t; }));
+    writeList(list().filter(function (x) { return x !== t; }));
     reset(P + t);
   }
 
@@ -588,16 +611,15 @@ var Store = (function () {
     MODES.forEach(function (m) { out[m] = load(m); });
     var stats = {};
     practices().forEach(function (p) { stats[p.text] = load(P + p.text); });
-    out.practice = { custom: customList(), stats: stats };
+    out.practice = { list: list(), stats: stats };
     return JSON.stringify(out, null, 2);
   }
   function importJSON(text) {
     var d = JSON.parse(text), n = 0;
     if (!d || d.app !== 'alphabet-dash') throw new Error('Not an Alphabet Dash stats file.');
     var p = d.practice && typeof d.practice === 'object' ? d.practice : null, custom = [];
-    if (p && Array.isArray(p.custom)) p.custom.forEach(function (t) {
-      if (validPractice(t) && DEFAULTS.indexOf(t) < 0 && custom.indexOf(t) < 0 && custom.length < MAX_CUSTOM) custom.push(t);
-    });
+    // v2 files had only `custom` (defaults implied); accept both shapes
+    if (p) custom = sane(Array.isArray(p.list) ? p.list : Array.isArray(p.custom) ? DEFAULTS.concat(p.custom) : DEFAULTS);
     MODES.forEach(function (m) { if (d[m] && typeof d[m] === 'object') { save(m, clean(d[m])); n++; } });
     if (p) {
       practices().forEach(function (x) { reset(P + x.text); });
@@ -614,7 +636,7 @@ var Store = (function () {
   function resetAll() {
     MODES.forEach(reset);
     practices().forEach(function (x) { reset(P + x.text); });
-    try { localStorage.removeItem(LIST_KEY); } catch (e) {  }
+    try { localStorage.removeItem(LIST_KEY); localStorage.removeItem(OLD_KEY); } catch (e) {  }
   }
   function fmt(t, digits) {
     if (t === null || t === undefined) return '–';
@@ -628,20 +650,28 @@ var Store = (function () {
 var Typing = (function () {
   function Typer(o) { this.o = o; this.reset(); }
   Typer.prototype.reset = function () {
-    this.pos = 0; this.correct = 0; this.errors = 0; this.t0 = 0; this.done = false; this.time = 0;
+    this.pos = 0; this.correct = 0; this.errors = 0; this.t0 = 0; this.done = false; this.time = 0; this.stamps = [];
     if (this.o.onReset) this.o.onReset();
   };
   Typer.prototype.elapsed = function () { return this.done ? this.time : this.t0 ? (performance.now() - this.t0) / 1000 : 0; };
   Typer.prototype.stats = function () {
     var t = this.elapsed(), n = this.correct + this.errors;
-    return { time: t, wpm: t > 0 ? (this.correct / 5) / (t / 60) : 0, acc: n ? (this.correct / n) * 100 : 100 };
+    return { time: t, wpm: t > 0 ? (this.correct / 5) / (t / 60) : 0, acc: n ? (this.correct / n) * 100 : 100, stamps: this.stamps };
   };
+  // seconds between each pair of consecutive correct keystrokes: [{label:'A → B', t}]
+  function intervals(stamps, target) {
+    var out = [];
+    for (var i = 1; i < stamps.length; i++) out.push({ label: target.charAt(i - 1) + ' → ' + target.charAt(i), t: (stamps[i] - stamps[i - 1]) / 1000 });
+    return out;
+  }
   Typer.prototype.press = function (ch) {
     if (this.done) return;
     var want = this.o.target.charAt(this.pos);
     var ok = this.o.caseSensitive ? ch === want : ch.toLowerCase() === want.toLowerCase();
     if (!ok) { this.errors++; if (this.o.onWrong) this.o.onWrong(this.pos); return; }
-    if (!this.t0) { this.t0 = performance.now(); if (this.o.onStart) this.o.onStart(); }
+    var now = performance.now();
+    if (!this.t0) { this.t0 = now; if (this.o.onStart) this.o.onStart(); }
+    this.stamps.push(now);
     this.pos++; this.correct++;
     if (this.pos === this.o.target.length) {
       this.time = (performance.now() - this.t0) / 1000; this.done = true;
@@ -684,12 +714,13 @@ var Typing = (function () {
       if (e.pointerType !== 'mouse' && e.target.closest('.stage')) cap.focus({ preventScroll: true });
     });
   }
-  return { Typer: Typer, render: render, bind: bind };
+  return { Typer: Typer, render: render, bind: bind, intervals: intervals };
 })();
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var view = 'alphabet', modes = {};
+  var ivData = {}, ivSort = 0, SORTS = ['Longest Delay', 'Shortest Delay', 'Alphabetical']; // interval data is in-memory only, never exported
 
   function paintFn(getSpans) {
     return function (pos) { getSpans().forEach(function (s, i) { s.className = 'ch' + (i < pos ? ' done' : i === pos ? ' cur' : ''); }); };
@@ -719,6 +750,7 @@ var Typing = (function () {
         $('stage-alphabet').classList.add('finished');
         $('a-hint').innerHTML = 'Press <kbd>Enter</kbd> to go again';
         var res = Store.record('alphabet', { time: time });
+        ivData.alphabet = Typing.intervals(r.stamps, TARGET.toUpperCase());
         if (res.isBest && res.stats.runs > 1) $('a-note').textContent = 'New personal best!';
         renderStats();
       }
@@ -753,6 +785,7 @@ var Typing = (function () {
     function mount() {
       challenge = loadChallenge();
       var target = challenge.sentences.join(' ');
+      $('d-num').textContent = 'Daily Dash #' + Math.max(1, DailyGen.dailyNumber(new Date()));
       $('d-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
       typer = new Typing.Typer({
         target: target, caseSensitive: true,
@@ -813,13 +846,11 @@ var Typing = (function () {
         t.className = 'card-text'; t.textContent = p.text.toUpperCase();
         sub.className = 'card-sub'; sub.textContent = s.best === null ? 'No runs yet' : 'Best ' + Store.fmt(s.best, 4);
         a.appendChild(t); a.appendChild(sub); w.appendChild(a);
-        if (!p.builtin) {
-          var d = document.createElement('button');
-          d.type = 'button'; d.className = 'del'; d.textContent = '×';
-          d.setAttribute('aria-label', 'Delete practice ' + p.text.toUpperCase());
-          d.addEventListener('click', function () { askDelete(p.text); });
-          w.appendChild(d);
-        }
+        var d = document.createElement('button');
+        d.type = 'button'; d.className = 'del'; d.textContent = '×';
+        d.setAttribute('aria-label', 'Delete practice ' + p.text.toUpperCase());
+        d.addEventListener('click', function () { askDelete(p.text); });
+        w.appendChild(d);
         g.appendChild(w);
       });
       var add = document.createElement('button');
@@ -852,6 +883,7 @@ var Typing = (function () {
           $('stage-practice').classList.add('finished');
           $('p-hint').innerHTML = 'Press <kbd>Enter</kbd> to go again';
           var res = Store.record('practice:' + cur, { time: time });
+          ivData['practice:' + cur] = Typing.intervals(r.stamps, text.toUpperCase());
           if (res.isBest && res.stats.runs > 1) $('p-note').textContent = 'New personal best!';
           renderStats();
         }
@@ -942,6 +974,7 @@ var Typing = (function () {
     Dialogs.confirm('Delete practice ' + text.toUpperCase() + '?', 'The practice and its saved statistics will be removed. This cannot be undone.', 'Delete').then(function (ok) {
       if (!ok) return;
       Store.deletePractice(text);
+      delete ivData['practice:' + text];
       modes.practice.refresh();
     });
   }
@@ -954,7 +987,35 @@ var Typing = (function () {
   function refresh() { modes.practice.refresh(); renderStats(); }
 
   function row(label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; }
+  // Card is out of flow. Side mode: right of the stats, from the typing area's bottom to the Reset button's bottom.
+  // Falls back to sitting under the stats when the right margin is under 200px. Uses offset* (ignores rubber-band translate).
+  function placeCard() {
+    var card = $('iv'), st = $('stats'), stage = $(view === 'practice' ? 'stage-practice' : 'stage-alphabet'), v = $('view-' + view);
+    if (card.hidden || view === 'daily') return;
+    var pg = card.offsetParent, left = st.offsetLeft + st.offsetWidth + 28, w = Math.min(v.offsetLeft + v.offsetWidth + 48, pg.clientWidth - 16) - left;
+    var side = w >= 200, rb = $('reset');
+    card.classList.toggle('side', side);
+    if (side) {
+      var top = stage.offsetTop + stage.offsetHeight;
+      card.style.cssText = 'top:' + top + 'px;height:' + (rb.offsetTop + rb.offsetHeight - top) + 'px;left:' + left + 'px;width:' + w + 'px';
+    } else card.style.cssText = 'top:' + (st.offsetTop + st.offsetHeight + 16) + 'px';
+  }  function renderIntervals() {
+    var key = statsKey(), data = view !== 'daily' && key && ivData[key], card = $('iv');
+    card.hidden = !data;
+    if (data) { $('stats').after(card); placeCard(); }
+    if (!data) return;
+    $('iv-sort').textContent = SORTS[ivSort];
+    var items = data.slice().sort(ivSort === 0 ? function (a, b) { return b.t - a.t; }
+      : ivSort === 1 ? function (a, b) { return a.t - b.t; }
+      : function (a, b) { return a.label < b.label ? -1 : a.label > b.label ? 1 : 0; });
+    var ol = $('iv-list'), top = ol.scrollTop;
+    ol.innerHTML = items.map(function (x) { return '<li><span>' + x.label + '</span><span>' + x.t.toFixed(4) + 's</span></li>'; }).join('');
+    ol.scrollTop = top;
+  }
+  window.addEventListener('resize', placeCard);
+  $('iv-sort').addEventListener('click', function () { ivSort = (ivSort + 1) % SORTS.length; this.blur(); renderIntervals(); }); // blur so Enter still restarts the run
   function renderStats() {
+    renderIntervals();
     var key = statsKey();
     $('stats').hidden = !key;
     if (!key) return;
@@ -969,6 +1030,7 @@ var Typing = (function () {
         row('Average WPM', s.avgWpm === null ? '–' : Math.round(s.avgWpm)) +
         row('Average accuracy', s.avgAcc === null ? '–' : s.avgAcc.toFixed(1) + '%') +
         row('Runs', s.runs);
+    placeCard(); // stats rows are final now
   }
   $('reset').addEventListener('click', function () {
     var key = statsKey();
