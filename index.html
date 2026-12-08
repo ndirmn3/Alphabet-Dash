@@ -11,6 +11,23 @@
 <meta property="og:description" content="Type A to Z as fast as you can, then take on the Daily Dash.">
 <meta property="og:url" content="https://alphabetdash.pages.dev/">
 <link rel="icon" type="image/png" href="images/favicon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is Alphabet Dash?","acceptedAnswer":{"@type":"Answer","text":"Alphabet Dash is a free typing game. Type the letters A to Z as fast as you can and try to beat your personal best. It also has a Daily Dash and Practice drills."}},
+{"@type":"Question","name":"How do I play?","acceptedAnswer":{"@type":"Answer","text":"Just start typing. The timer starts on your first letter, so there is no start button. Type A to Z in order; if you hit a wrong key nothing moves, so type the right letter again. Press Enter to restart at any time."}},
+{"@type":"Question","name":"What is a good time?","acceptedAnswer":{"@type":"Answer","text":"It depends on you. Your first run is usually the slowest, and times drop quickly as you repeat it. The best benchmark is your own personal best, so use Shadow Best to race it."}},
+{"@type":"Question","name":"Why type the alphabet instead of words?","acceptedAnswer":{"@type":"Answer","text":"The alphabet is the same 26 letters every time, so your score only changes when you get faster, not when you get easier words. That makes it a clean way to track progress and spot slow keys."}},
+{"@type":"Question","name":"What is Practice mode?","acceptedAnswer":{"@type":"Answer","text":"Practice lets you drill a set of letters, or a set of random words, and tracks your time, WPM and accuracy. Three letter sets are included, and you can add your own."}},
+{"@type":"Question","name":"How do I add my own practice?","acceptedAnswer":{"@type":"Answer","text":"Open Practice, choose the + card, then type 3 to 30 lowercase letters. Your custom practice is saved with its own statistics, and you can delete it any time."}},
+{"@type":"Question","name":"How does Word Practice work?","acceptedAnswer":{"@type":"Answer","text":"Word Practice gives you random words to type. Pick 10, 20, 30 or 50 words, or choose Other for a custom count from 1 to 500. Turn on Punctuation \u0026 Capitalization for a harder test, and double-press Enter for new words."}},
+{"@type":"Question","name":"What is the Daily Dash?","acceptedAnswer":{"@type":"Answer","text":"The Daily Dash is a new set of sentences every day. Type them to get your WPM and accuracy, then come back tomorrow for the next one."}},
+{"@type":"Question","name":"What are letter intervals?","acceptedAnswer":{"@type":"Answer","text":"After a run, the letter intervals list shows how long each pair of letters took, such as A → B. Sort it to find your slowest transitions, then drill those letters in Practice."}},
+{"@type":"Question","name":"What does Hard Mode do?","acceptedAnswer":{"@type":"Answer","text":"Hard Mode stops forgiving mistakes: a wrong key still moves the cursor on, and you have to backspace to fix it."}},
+{"@type":"Question","name":"What is Shadow Best?","acceptedAnswer":{"@type":"Answer","text":"Shadow Best shows a ghost caret that replays your fastest run, so you can race your own personal best."}},
+{"@type":"Question","name":"How can I type the alphabet faster?","acceptedAnswer":{"@type":"Answer","text":"Think in groups instead of single letters, such as ABCDE, FGHIJKL and QRSTUV. Switch hands where the keyboard allows it, and drill your slowest letters in Practice. Short, repeated runs beat one long session."}},
+{"@type":"Question","name":"Does it work on mobile or a school Chromebook?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs in the browser with nothing to install. On a phone, tap the typing area to bring up your keyboard. Phone typing is a different skill, so do not compare it with your time on a full keyboard."}},
+{"@type":"Question","name":"Is it free? Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"It is free, with no account or signup needed."}},
+{"@type":"Question","name":"Is my progress saved?","acceptedAnswer":{"@type":"Answer","text":"Yes. Statistics and settings are stored in your browser on your device. Use Export JSON and Import JSON to back them up or move them to another device."}},
+{"@type":"Question","name":"How do I reset my statistics?","acceptedAnswer":{"@type":"Answer","text":"Use Reset Statistics under the stats of a mode to clear just that mode, or Reset All in the top bar to clear everything and restore the default practices."}}]}</script>
 <script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('reduce-motion');</script>
 <style>
 
@@ -165,6 +182,18 @@ html.reduce-motion .lines { transition: none; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .seg input { width: 3.6rem; padding: .28rem .4rem; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font: .85rem var(--sans); text-align: center; }
 .seg input:focus { outline: none; border-color: var(--accent); }
+
+.faq { width: min(720px, 100%); margin: 0 auto; text-align: left; }
+.faq h2 { margin: 0 0 1rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.faq-body { display: flex; flex-direction: column; gap: .5rem; }
+.faq details { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .75rem 1rem; cursor: pointer; list-style: none; font-size: .95rem; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; flex: none; color: var(--mute); font-family: var(--serif); font-size: 1.3rem; line-height: 1; transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); color: var(--accent); }
+.faq summary:hover { color: var(--accent); }
+.faq details p { margin: 0; padding: 0 1rem 1rem; color: var(--mute); font-size: .9rem; line-height: 1.55; }@media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
+html.reduce-motion .faq summary::after { transition: none; }
 </style>
 </head>
 <body>
@@ -172,6 +201,7 @@ html.reduce-motion .lines { transition: none; }
   <a class="brand" href="#alphabet" data-view="alphabet"><img src="images/favicon.png" alt="" width="28" height="28">Alphabet Dash</a>
   <a class="nav-link" href="#daily" data-view="daily">Daily Dash</a>
   <a class="nav-link" href="#practice" data-view="practice">Practice</a>
+  <a class="nav-link" href="#faq" data-view="faq">FAQ</a>
   <div class="nav-tools">
     <span id="msg" role="status"></span>
     <button class="btn tgl" id="t-shadow" type="button" role="switch" aria-checked="true">Shadow Best</button>
@@ -238,6 +268,30 @@ html.reduce-motion .lines { transition: none; }
       <p class="note" id="p-note"></p>
     </section>
     </div>
+  </div>
+
+  <div class="view" id="view-faq" hidden>
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <div class="faq-body">
+        <details><summary>What is Alphabet Dash?</summary><p>Alphabet Dash is a free typing game. Type the letters A to Z as fast as you can and try to beat your personal best. It also has a Daily Dash and Practice drills.</p></details>
+        <details><summary>How do I play?</summary><p>Just start typing. The timer starts on your first letter, so there is no start button. Type A to Z in order; if you hit a wrong key nothing moves, so type the right letter again. Press Enter to restart at any time.</p></details>
+        <details><summary>What is a good time?</summary><p>It depends on you. Your first run is usually the slowest, and times drop quickly as you repeat it. The best benchmark is your own personal best, so use Shadow Best to race it.</p></details>
+        <details><summary>Why type the alphabet instead of words?</summary><p>The alphabet is the same 26 letters every time, so your score only changes when you get faster, not when you get easier words. That makes it a clean way to track progress and spot slow keys.</p></details>
+        <details><summary>What is Practice mode?</summary><p>Practice lets you drill a set of letters, or a set of random words, and tracks your time, WPM and accuracy. Three letter sets are included, and you can add your own.</p></details>
+        <details><summary>How do I add my own practice?</summary><p>Open Practice, choose the + card, then type 3 to 30 lowercase letters. Your custom practice is saved with its own statistics, and you can delete it any time.</p></details>
+        <details><summary>How does Word Practice work?</summary><p>Word Practice gives you random words to type. Pick 10, 20, 30 or 50 words, or choose Other for a custom count from 1 to 500. Turn on Punctuation &amp; Capitalization for a harder test, and double-press Enter for new words.</p></details>
+        <details><summary>What is the Daily Dash?</summary><p>The Daily Dash is a new set of sentences every day. Type them to get your WPM and accuracy, then come back tomorrow for the next one.</p></details>
+        <details><summary>What are letter intervals?</summary><p>After a run, the letter intervals list shows how long each pair of letters took, such as A → B. Sort it to find your slowest transitions, then drill those letters in Practice.</p></details>
+        <details><summary>What does Hard Mode do?</summary><p>Hard Mode stops forgiving mistakes: a wrong key still moves the cursor on, and you have to backspace to fix it.</p></details>
+        <details><summary>What is Shadow Best?</summary><p>Shadow Best shows a ghost caret that replays your fastest run, so you can race your own personal best.</p></details>
+        <details><summary>How can I type the alphabet faster?</summary><p>Think in groups instead of single letters, such as ABCDE, FGHIJKL and QRSTUV. Switch hands where the keyboard allows it, and drill your slowest letters in Practice. Short, repeated runs beat one long session.</p></details>
+        <details><summary>Does it work on mobile or a school Chromebook?</summary><p>Yes. It runs in the browser with nothing to install. On a phone, tap the typing area to bring up your keyboard. Phone typing is a different skill, so do not compare it with your time on a full keyboard.</p></details>
+        <details><summary>Is it free? Do I need an account?</summary><p>It is free, with no account or signup needed.</p></details>
+        <details><summary>Is my progress saved?</summary><p>Yes. Statistics and settings are stored in your browser on your device. Use Export JSON and Import JSON to back them up or move them to another device.</p></details>
+        <details><summary>How do I reset my statistics?</summary><p>Use Reset Statistics under the stats of a mode to clear just that mode, or Reset All in the top bar to clear everything and restore the default practices.</p></details>
+      </div>
+    </section>
   </div>
 
   <section class="stats stats-body" id="stats" aria-label="Statistics">
@@ -848,7 +902,7 @@ var Typing = (function () {
     window.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains('modal-open')) return;
       var t = e.target;
-      if (t !== cap && t.closest && t.closest('button, a, input, textarea, select, label')) return;
+      if (t !== cap && t.closest && t.closest('button, a, input, textarea, select, label, summary')) return;
       if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) active().restart(); }
       else if (e.key === 'Backspace') { e.preventDefault(); active().back(); }
       else if (e.key.length === 1) { e.preventDefault(); if (!e.repeat) active().press(e.key); }
@@ -1266,6 +1320,7 @@ var Typing = (function () {
   }
 
   function statsKey() {
+    if (view === 'faq') return null;
     if (view !== 'practice') return view;
     var c = modes.practice.current();
     return c ? (c === WORDS_ID ? 'words' : 'practice:' + c) : null;
@@ -1362,11 +1417,11 @@ var Typing = (function () {
   function show(name, arg) {
     if (name !== view) modes[view].leave();
     view = name;
-    ['alphabet', 'daily', 'practice'].forEach(function (n) { $('view-' + n).hidden = n !== name; });
+    ['alphabet', 'daily', 'practice', 'faq'].forEach(function (n) { $('view-' + n).hidden = n !== name; });
     document.querySelectorAll('[data-view]').forEach(function (a) {
       if (a.classList.contains('nav-link')) { if (a.dataset.view === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     });
-    document.title = name === 'daily' ? 'Daily Dash — Alphabet Dash' : name === 'practice' ? 'Practice — Alphabet Dash' : 'Alphabet Dash';
+    document.title = name === 'daily' ? 'Daily Dash — Alphabet Dash' : name === 'practice' ? 'Practice — Alphabet Dash' : name === 'faq' ? 'FAQ — Alphabet Dash' : 'Alphabet Dash';
     $('msg').textContent = '';
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     modes[name].enter(arg);
@@ -1375,7 +1430,7 @@ var Typing = (function () {
   }
   var route = function () {
     var h = location.hash.slice(1).split('/');
-    show(h[0] === 'daily' || h[0] === 'practice' ? h[0] : 'alphabet', h[1] || '');
+    show(h[0] === 'daily' || h[0] === 'practice' || h[0] === 'faq' ? h[0] : 'alphabet', h[1] || '');
   };
   window.addEventListener('hashchange', route);
 
@@ -1412,6 +1467,7 @@ var Typing = (function () {
   });
   syncToggles();
 
+  modes.faq = { press: function () {}, restart: function () {}, back: function () {}, enter: function () {}, leave: function () {} };
   Typing.bind(function () { return modes[view]; });
   route();
 })();
