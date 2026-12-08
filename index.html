@@ -581,11 +581,61 @@ var DailyGen = (function () {
     'people', 'one', 'there', 'then', 'once', 'one day', 'my', 'his', 'her', 'our', 'their',
     'every', 'some', 'all', 'today', 'now', 'if', 'but', 'so', 'as', 'at', 'in', 'on',
     'a', 'an', 'maybe', 'sometimes', 'later', 'after', 'before', 'while', 'where', 'why',
-    'who', 'we all', 'mom', 'dad', 'the little', 'the big', 'once there', 'sam', 'lily', 'tom'
+    'who', 'we all', 'mom', 'dad', 'the little', 'the big', 'once there', 'sam', 'lily', 'tom',
+    'these', 'those', 'many', 'most', 'each', 'both', 'few', 'no one', 'everyone', 'nothing', 'something',
+    'because', 'although', 'since', 'until', 'unless', 'whenever', 'suddenly', 'finally', 'soon', 'often',
+    'always', 'never', 'usually', 'already', 'still', 'just', 'even', 'also', 'again',
+    'yesterday', 'tomorrow', 'tonight', 'last night', 'next to', 'under', 'over', 'around', 'inside',
+    'with', 'without', 'during', 'for', 'from', 'by', 'to', 'of', 'if only', 'it was', 'there was',
+    'there is', 'here is', 'look', 'listen', 'please', 'well', 'yes', 'no', 'oh', 'hello',
+    'first', 'next', 'last', 'another', 'other', 'both of', 'someone', 'together', 'instead',
+    'these days', 'in the end', 'in fact', 'in the beginning', 'at the end', 'at last', 'at times', 'at school', 'at work',
+    'for example', 'for a moment', 'for some reason', 'for now', 'to be honest', 'by the way', 'of course', 'as soon as',
+    'as usual', 'as always', 'as a child', 'after a while', 'after dinner', 'after lunch', 'after all', 'before long',
+    'before bed', 'every day', 'every morning', 'every night', 'every time', 'every year', 'each day', 'each morning',
+    'one afternoon', 'one evening', 'one summer', 'one winter', 'one time', 'one thing', 'some people', 'some days',
+    'some of', 'a few', 'a lot of', 'a good', 'a new', 'a small', 'a young', 'a little', 'a big', 'a bird', 'an old',
+    'the first', 'the next', 'the last', 'the only', 'the best', 'the morning', 'the night', 'the day', 'the water',
+    'the house', 'the school', 'the town', 'the park', 'the garden', 'the road', 'the world', 'the people', 'the children',
+    'the teacher', 'the baby', 'the bird', 'the tree', 'the river', 'the wind', 'the snow', 'the sky', 'the door',
+    'the window', 'the room', 'the table', 'the food', 'the story', 'the book', 'the game', 'the music', 'the city',
+    'the farmer', 'the king', 'the queen', 'the little girl', 'the little boy', 'the old man', 'the young man',
+    'he was', 'he had', 'he is', 'he will', 'he went', 'he could', 'he would', 'he did', 'he looked', 'he wanted',
+    'she was', 'she had', 'she is', 'she will', 'she went', 'she could', 'she would', 'she did', 'she looked', 'she wanted',
+    'it is', 'it has', 'it will', 'it can', 'it would', 'it looked', 'it seemed', 'it felt', 'it became', 'it rained',
+    'they were', 'they had', 'they are', 'they will', 'they went', 'they could', 'they would', 'they looked', 'they wanted',
+    'we were', 'we had', 'we will', 'we can', 'we could', 'we would', 'we need', 'we want', 'we found', 'we love',
+    'i am', 'i have', 'i will', 'i would', 'i could', 'i like', 'i love', 'i want', 'i need', 'i know', 'i saw', 'i went',
+    'i feel', 'i hope', 'i wish', 'i remember', 'i heard', 'i woke up', 'you can', 'you will', 'you have', 'you should',
+    'you know', 'you might', 'you may', 'you must', 'you could', 'you need', 'you will see', 'there are', 'there were',
+    'there will be', 'there once was', 'here we are', 'here it is', 'this is', 'this was', 'this morning', 'this year',
+    'this time', 'that is', 'that was', 'that night', 'that day', 'that morning', 'what a', 'what is', 'what if',
+    'what do you', 'how are you', 'how much', 'how many', 'how long', 'why not', 'why is', 'where is', 'where are',
+    'when i was', 'when we', 'when the', 'when she', 'when he', 'when they', 'if you', 'if we', 'if i', 'if the',
+    'if she', 'if he', 'if they', 'but the', 'but he', 'but she', 'but it', 'but they', 'but then', 'but when', 'so the',
+    'so he', 'so she', 'so they', 'so we', 'so i', 'so then', 'and then', 'and so', 'or maybe', 'my mother', 'my father',
+    'my sister', 'my brother', 'my family', 'my teacher', 'my best friend', 'my home', 'my name is', 'my favorite',
+    'his mother', 'his father', 'his friend', 'her mother', 'her father', 'her friend', 'our house', 'our dog', 'our family',
+    'their house', 'their mother', 'their friends', 'can i', 'could you', 'would you', 'will you', 'should we', 'did you',
+    'have you', 'are you', 'was it', 'does it', 'is this', 'is that', 'is there', 'let me', 'let us go', 'let it',
+    'do not', 'did not', 'we did not', 'i did not', 'it was not', 'no one knew', 'nobody', 'nothing was', 'everything',
+    'everybody', 'anyone', 'anything', 'perhaps', 'probably', 'certainly', 'surely', 'honestly', 'luckily', 'sadly',
+    'quickly', 'slowly', 'quietly', 'carefully', 'happily', 'eventually', 'meanwhile', 'otherwise', 'however',
+    'only', 'later that day', 'later on', 'right now', 'right away', 'just then', 'just as', 'all day', 'all night',
+    'all of', 'all the', 'all at once', 'either', 'neither', 'several', 'more', 'less', 'much', 'most of',
+    'many of', 'summer', 'winter', 'spring', 'autumn', 'morning', 'evening', 'night', 'monday', 'sunday', 'christmas',
+    'home', 'school', 'time', 'life', 'love', 'water', 'food', 'music', 'once upon a time', 'long ago', 'years ago',
+    'a long time ago', 'a week ago', 'last week', 'last year', 'next week', 'next year', 'next time', 'on monday',
+    'on the way', 'on that day', 'in the park', 'in the garden', 'in the house', 'in the water', 'in the sky', 'in my room',
+    'in school', 'in our town', 'in this town', 'in a small town', 'in a big city', 'on a sunny day', 'on a cold day',
+    'on a rainy day', 'on my way', 'at the park', 'at the beach', 'at the store', 'at the door', 'at the table',
+    'with my family', 'with my friends', 'without a word', 'during the day', 'during the night', 'among the', 'across the',
+    'along the', 'through the', 'into the', 'toward the', 'beside the', 'beyond the', 'against the', 'between the'
   ];
   var TEMP = 0.7, MAX_CHARS = 700, MAX_TRIES = 12, G = null;
 
-  function seedFromDate(d) { return parseInt('' + (d.getMonth() + 1) + d.getDate() + (d.getFullYear() % 100), 10); }
+  // MMDDYYYY as a number, e.g. 01/23/2026 -> 1232026 (leading zero drops, still unique per date; retries add < 12, dates differ by >= 10000)
+  function seedFromDate(d) { return ((d.getMonth() + 1) * 100 + d.getDate()) * 10000 + d.getFullYear(); }
   function dateKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function pickStart(seed) { return WORDS[Math.floor(makeRng(seed)() * WORDS.length)]; }
 
