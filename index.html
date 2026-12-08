@@ -15,17 +15,17 @@
 <style>
 
 :root {
-  --bg: #ece8de; --ink: #1a1814; --faint: #b7b0a0; --mute: #7d776a; --line: #d6cfbf; --accent: #c8431f; --panel: #f5f2ea;
+  --bg: #ece8de; --ink: #1a1814; --faint: #b7b0a0; --mute: #7d776a; --line: #d6cfbf; --accent: #c8431f; --panel: #f5f2ea; --bad: #d93b3b;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #15130f; --ink: #ece7da; --faint: #4a463c; --mute: #8d8677; --line: #2c2922; --accent: #ff7547; --panel: #1d1b16; color-scheme: dark; }
+  :root { --bg: #15130f; --ink: #ece7da; --faint: #4a463c; --mute: #8d8677; --line: #2c2922; --accent: #ff7547; --panel: #1d1b16; --bad: #ff6b6b; color-scheme: dark; }
 }
 
 * { box-sizing: border-box; }
-html { overscroll-behavior-y: none; scrollbar-gutter: stable; } /* a tall card must not toggle the scrollbar and narrow the page */
+html { overscroll-behavior-y: none; scrollbar-gutter: stable; }
 html, body { margin: 0; }
 body { min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
@@ -59,11 +59,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hint kbd { font: inherit; color: var(--ink); border-bottom: 2px solid var(--accent); padding: 0 .15em; }
 
 .chars { font-family: var(--serif); font-weight: 500; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }
-.chars .ch { color: var(--faint); transition: color .12s; border-radius: 2px; }
+.chars .ch { position: relative; color: var(--faint); transition: color .12s; border-radius: 2px; }
 .chars .ch.done { color: var(--ink); }
 .chars .ch.cur { color: var(--accent); box-shadow: 0 .09em 0 0 var(--accent); }
 .chars .ch.err { animation: nope .28s; }
-@keyframes nope { 30% { color: var(--accent); transform: translateX(-2px); } 60% { transform: translateX(2px); } }
+@keyframes nope { 30% { color: var(--accent); left: -2px; } 60% { left: 2px; } }
 
 .alphabet { display: flex; flex-wrap: wrap; justify-content: center; gap: .1em .12em; font-size: clamp(1.7rem, 4.3cqw, 4.2rem); }
 .alphabet .ch { display: block; padding: 0 .02em; }
@@ -81,11 +81,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .note { margin: 1.2rem 0 0; min-height: 1.5em; color: var(--accent); font-size: 1rem; }
 .daily-num { margin: 0 0 .7rem; font-family: var(--serif); font-size: 1.5rem; color: var(--accent); }
 .page { position: relative; }
-/* Out of flow in every mode: the card can never resize or re-center anything else. Narrow: JS sets top just under the stats. */
 .intervals { position: absolute; left: 0; right: 0; margin: 0 auto; width: min(520px, calc(100% - 2rem)); text-align: left; padding: 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); display: flex; flex-direction: column; max-height: min(30rem, 70dvh); min-width: 0; }
 .intervals.side { max-height: none; margin: 0; right: auto; }
 .intervals.side #iv-list { flex: 1 1 auto; }
-/* Squircle corners: only takes effect where border-radius is non-zero; browsers without corner-shape keep the circular radius. */
 *, *::before, *::after { corner-shape: squircle; }
 .iv-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .iv-head h2 { margin: 0; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
@@ -94,7 +92,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #iv-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px dashed var(--line); font-family: var(--serif); }
 .loading { color: var(--mute); font-family: var(--serif); font-style: italic; font-size: 1.3rem; text-align: center; }
 .date { margin: 2rem 0 0; color: var(--mute); font-size: .82rem; text-align: center; }
-.ref { margin: 3rem 0 0; text-align: center; color: var(--mute); font-size: 1.02rem; }
 
 #capture { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; border: 0; padding: 0; pointer-events: none; }
 
@@ -145,6 +142,29 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .chars .ch { transition: none; } .chars .ch.err { animation: none; }
 }
 html.reduce-motion .rubber-surface { transform: none !important; translate: none !important; transition: none !important; }
+
+.chars .ch.bad { color: var(--bad); }
+html.hard .chars .ch.cur { color: #8f9779; box-shadow: 0 .09em 0 0 #8f9779; }
+.chars { position: relative; }
+.ghost-caret { position: absolute; left: 0; top: 0; width: 2px; background: var(--mute); pointer-events: none; }
+.tip { margin: 1.2rem 0 0; color: var(--mute); font-size: .82rem; }
+.sentences.paged { overflow: hidden; }
+.lines { transition: transform .4s cubic-bezier(.4, 0, .2, 1); }
+.card-text.small { font-size: 1.15rem; letter-spacing: .06em; }
+@media (prefers-reduced-motion: reduce) { .lines { transition: none; } }
+html.reduce-motion .lines { transition: none; }
+.modal h2, .modal p { overflow-wrap: anywhere; }
+.btn.tgl { display: inline-flex; align-items: center; gap: .45rem; }
+.btn.tgl::before { content: ''; flex: none; width: 1.7rem; height: 1rem; border-radius: 999px; background-color: var(--faint); background-image: radial-gradient(circle closest-side, var(--bg) 94%, transparent); background-repeat: no-repeat; background-size: .7rem .7rem; background-position: .15rem 50%; transition: background-position .15s, background-color .15s; }
+.btn.tgl[aria-checked="true"]::before { background-color: var(--accent); background-position: calc(100% - .15rem) 50%; }
+.opts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; margin: 0 0 1.6rem; }
+.opts .btn { padding: .35rem .7rem; font-size: .8rem; }
+.seg { display: inline-flex; align-items: center; gap: .15rem; padding: .2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.seg button { border: 0; background: transparent; color: var(--mute); border-radius: 9px; padding: .3rem .7rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg input { width: 3.6rem; padding: .28rem .4rem; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font: .85rem var(--sans); text-align: center; }
+.seg input:focus { outline: none; border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -154,6 +174,8 @@ html.reduce-motion .rubber-surface { transform: none !important; translate: none
   <a class="nav-link" href="#practice" data-view="practice">Practice</a>
   <div class="nav-tools">
     <span id="msg" role="status"></span>
+    <button class="btn tgl" id="t-shadow" type="button" role="switch" aria-checked="true">Shadow Best</button>
+    <button class="btn tgl" id="t-hard" type="button" role="switch" aria-checked="false">Hard Mode</button>
     <button class="btn" id="reset-all" type="button">Reset All</button>
     <button class="btn" id="export" type="button">Export JSON</button>
     <label class="btn" for="import" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">Import JSON</label>
@@ -176,7 +198,6 @@ html.reduce-motion .rubber-surface { transform: none !important; translate: none
       <ol id="iv-list" class="stats-body" tabindex="0"></ol>
     </aside>
     </div>
-        <p class="ref">My best time: 1.3822s!</p>
   </div>
 
   <div class="view" id="view-daily" hidden>
@@ -186,8 +207,8 @@ html.reduce-motion .rubber-surface { transform: none !important; translate: none
       <p class="hint" id="d-hint" aria-live="polite"></p>
       <div class="chars sentences" id="d-text"></div>
       <dl class="readout">
-        <div><dt>Time</dt><dd class="main" id="d-time">0.00s</dd></div>
-        <div><dt>WPM</dt><dd id="d-wpm">0</dd></div>
+        
+        <div><dt>WPM</dt><dd class="main" id="d-wpm">0</dd></div>
         <div><dt>Accuracy</dt><dd id="d-acc">100.0%</dd></div>
       </dl>
       <p class="note" id="d-note"></p>
@@ -203,9 +224,17 @@ html.reduce-motion .rubber-surface { transform: none !important; translate: none
     <div class="run-row" id="row-practice">
     <section class="stage" id="stage-practice" aria-label="Practice" hidden>
       <p class="back"><a href="#practice">← All practices</a></p>
+      <div class="opts" id="w-opts" hidden>
+        <div class="seg" id="w-count" role="group" aria-label="Number of words">
+          <button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="30">30</button><button type="button" data-n="50">50</button><button type="button" id="w-other-btn">Other</button><input id="w-other" type="number" min="1" max="500" step="1" inputmode="numeric" aria-label="Custom word count (1 to 500)" hidden>
+        </div>
+        <button class="btn tgl" id="t-punct" type="button" role="switch" aria-checked="false">Punctuation &amp; Capitalization</button>
+      </div>
       <p class="hint" id="p-hint" aria-live="polite"></p>
       <div class="chars alphabet" id="p-text"></div>
-      <dl class="readout solo"><div><dt class="sr">Time</dt><dd class="main" id="p-time">0.0000s</dd></div></dl>
+      <dl class="readout solo" id="p-solo"><div><dt class="sr">Time</dt><dd class="main" id="p-time">0.0000s</dd></div></dl>
+      <dl class="readout" id="w-read" hidden><div><dt>WPM</dt><dd class="main" id="w-wpm">0</dd></div><div><dt>Accuracy</dt><dd id="w-acc">100.0%</dd></div></dl>
+      <p class="tip" id="w-tip" hidden>Double-press Enter to generate new words.</p>
       <p class="note" id="p-note"></p>
     </section>
     </div>
@@ -237,7 +266,7 @@ html.reduce-motion .rubber-surface { transform: none !important; translate: none
 <div class="overlay" id="add-overlay" hidden>
   <form class="modal" id="add-form" role="dialog" aria-modal="true" aria-labelledby="add-title" autocomplete="off">
     <h2 id="add-title">New practice</h2>
-    <p>Type the letters you want to practice. Lowercase a–z only, up to 30 letters.</p>
+    <p>Type the letters you want to practice. Lowercase a–z only, 3 to 30 letters.</p>
     <input class="field" id="add-input" type="text" maxlength="30" aria-label="Practice letters" autocapitalize="none" autocorrect="off" spellcheck="false">
     <p class="field-err" id="add-err" role="alert"></p>
     <div class="modal-actions">
@@ -529,15 +558,99 @@ var DailyGen = (function () {
     var seed = seedFromDate(date), start = pickStart(seed);
     return { date: dateKey(date), seed: seed, start: start, sentences: generateFor(seed, start) };
   }
-  // Local calendar days since 2026-12-06, +1. Uses UTC midnights of the local Y/M/D so DST can't skew the count.
   function dailyNumber(d) { return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 6)) / 864e5) + 1; }
-  return { generate: forDate, seedFromDate: seedFromDate, dateKey: dateKey, dailyNumber: dailyNumber };
+  var EXTRA = [
+    'it was', 'there was', 'in the', 'on the', 'we went', 'she said', 'he said', 'they said', 'my friend', 'my dog', 'my cat',
+    'the dog', 'the cat', 'the boy', 'the girl', 'the man', 'the woman', 'the sun', 'the moon', 'the rain', 'the old', 'a long',
+    'one morning', 'one night', 'last night', 'yesterday', 'tomorrow', 'tonight', 'at first', 'in the morning', 'after school',
+    'at home', 'at night', 'for a while', 'long ago', 'by the', 'with a', 'from the', 'under the', 'over the', 'behind the',
+    'is it', 'do you', 'can you', 'i can', 'i was', 'i think', 'we are', 'you are', 'let us', 'please', 'thank you',
+    'good morning', 'look at', 'come here', 'big', 'little', 'happy', 'friends', 'together', 'always', 'never', 'everyone',
+    'something', 'somewhere', 'because', 'although', 'during', 'inside', 'outside', 'above', 'below', 'near', 'far away'
+  ];
+  function wordsFor(n, punct) {
+    if (!G) G = loadModel(MODEL);
+    var list = WORDS.concat(EXTRA), raw = list[Math.floor(Math.random() * list.length)], first = true, seed = Math.floor(Math.random() * 4294967296), toks = [];
+    function tokens(s) {
+      s = prettify(s);
+      if (!punct) s = s.toLowerCase().replace(/-/g, ' ').replace(/[^a-z\s]/g, '');
+      return s.split(/\s+/).filter(function (w) { return /[a-z]/i.test(w); });
+    }
+    for (var i = 0; i < 400; i++) {
+      var g = generate(G, raw + (first ? ' ' : ''), seed + i, TEMP, Math.max(120, Math.min(n * 9, 900)), false);
+      raw = g.prompt + g.text; first = false;
+      toks = tokens(raw);
+      if (toks.length > n) break;
+    }
+    return toks.slice(0, n).join(' ');
+  }
+  return { generate: forDate, seedFromDate: seedFromDate, dateKey: dateKey, dailyNumber: dailyNumber, words: wordsFor };
+})();
+
+var Settings = (function () {
+  var KEY = 'alphabetdash:v1:settings', BOOLS = ['hardMode', 'shadowBest', 'punctuation'];
+  var DEF = { hardMode: false, shadowBest: true, punctuation: false, wordCount: 20 };
+  function merge(base, r) {
+    var o = {}, k;
+    for (k in base) o[k] = base[k];
+    if (r && typeof r === 'object') {
+      BOOLS.forEach(function (b) { if (typeof r[b] === 'boolean') o[b] = r[b]; });
+      if (typeof r.wordCount === 'number' && r.wordCount % 1 === 0 && r.wordCount >= 1 && r.wordCount <= 500) o.wordCount = r.wordCount;
+    }
+    return o;
+  }
+  var v;
+  try { v = merge(DEF, JSON.parse(localStorage.getItem(KEY))); } catch (e) { v = merge(DEF); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {  } }
+  return {
+    get: function () { return merge(v); },
+    v: function (k) { return v[k]; },
+    set: function (k, x) { var p = {}; p[k] = x; v = merge(v, p); save(); },
+    apply: function (r) { v = merge(v, r); save(); },
+    reset: function () { v = merge(DEF); save(); }
+  };
+})();
+
+var Sound = (function () {
+  var ctx = null, noise = null, dead = false;
+  function init() {
+    var AC = typeof AudioContext !== 'undefined' ? AudioContext : typeof webkitAudioContext !== 'undefined' ? webkitAudioContext : null;
+    if (!AC) { dead = true; return; }
+    ctx = new AC();
+    noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.04), ctx.sampleRate);
+    var d = noise.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function play(ok) {
+    if (dead) return;
+    try {
+      if (!ctx) { init(); if (dead) return; }
+      if (ctx.state === 'suspended') ctx.resume();
+      var t = ctx.currentTime, g = ctx.createGain(), n;
+      g.connect(ctx.destination);
+      if (ok) {
+        var f = ctx.createBiquadFilter();
+        f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 1200; f.Q.value = 0.9;
+        n = ctx.createBufferSource(); n.buffer = noise;
+        n.connect(f); f.connect(g);
+        g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+        n.start(t); n.stop(t + 0.04);
+      } else {
+        n = ctx.createOscillator(); n.type = 'sine';
+        n.frequency.setValueAtTime(180, t); n.frequency.exponentialRampToValueAtTime(95, t + 0.08);
+        n.connect(g);
+        g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        n.start(t); n.stop(t + 0.1);
+      }
+    } catch (e) { dead = true; }
+  }
+  return { play: play };
 })();
 
 var Store = (function () {
-  var PREFIX = 'alphabetdash:v1:', MODES = ['alphabet', 'daily'], KEEP = 50;
+  var PREFIX = 'alphabetdash:v1:', MODES = ['alphabet', 'daily', 'words'], KEEP = 50, NOTIME = { daily: 1, words: 1 };
   function blank() {
-    return { best: null, bestWpm: null, bestAcc: null, runs: 0, avg: null, rated: 0, totalWpm: 0, totalAcc: 0, avgWpm: null, avgAcc: null };
+    return { best: null, bestStamps: null, bestWpm: null, bestAcc: null, runs: 0, avg: null, rated: 0, totalWpm: 0, totalAcc: 0, avgWpm: null, avgAcc: null };
   }
   function updateAverages(s) {
     s.avgWpm = s.rated ? s.totalWpm / s.rated : null;
@@ -545,31 +658,34 @@ var Store = (function () {
   }
   var num = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? v : null; };
 
-  function clean(r) {
+  function clean(r, noTime) {
     var s = blank();
     s.best = num(r.best); s.bestWpm = num(r.bestWpm); s.bestAcc = num(r.bestAcc);
     s.runs = Math.floor(num(r.runs) || 0);
-    // legacy files had total (sum of times) instead of avg
+    s.bestStamps = s.best !== null && Array.isArray(r.bestStamps) && r.bestStamps.length > 0 && r.bestStamps.length <= 5000 &&
+      r.bestStamps.every(function (x) { return typeof x === 'number' && isFinite(x) && x >= 0; }) ? r.bestStamps.map(function (x) { return Math.round(x); }) : null;
     s.avg = num(r.avg) !== null ? r.avg : s.runs && num(r.total) !== null ? r.total / s.runs : null;
     if (!s.runs) s.avg = null;
     s.rated = Math.floor(num(r.rated) || 0); s.totalWpm = num(r.totalWpm) || 0; s.totalAcc = num(r.totalAcc) || 0;
-    if (!s.rated && Array.isArray(r.history)) { // legacy backfill
+    if (!s.rated && Array.isArray(r.history)) {
       r.history.forEach(function (h) {
         if (h && num(h.wpm) !== null && num(h.acc) !== null) { s.rated++; s.totalWpm += h.wpm; s.totalAcc += h.acc; }
       });
     }
     updateAverages(s);
+    if (noTime) { s.best = null; s.bestStamps = null; s.avg = null; }
     return s;
   }
   function load(mode) {
-    try { var raw = JSON.parse(localStorage.getItem(PREFIX + mode)); return raw ? clean(raw) : blank(); }
+    try { var raw = JSON.parse(localStorage.getItem(PREFIX + mode)); return raw ? clean(raw, NOTIME[mode]) : blank(); }
     catch (e) { return blank(); }
   }
   function save(mode, s) { try { localStorage.setItem(PREFIX + mode, JSON.stringify(s)); } catch (e) {  } }
 
   function record(mode, r) {
+    if (NOTIME[mode]) return { stats: recordRated(mode, r), isBest: false };
     var s = load(mode), isBest = s.best === null || r.time < s.best;
-    if (isBest) s.best = r.time;
+    if (isBest) { s.best = r.time; s.bestStamps = r.stamps && r.stamps.length ? r.stamps.map(function (x) { return Math.round(x - r.stamps[0]); }) : null; }
     if (r.wpm != null && (s.bestWpm === null || r.wpm > s.bestWpm)) s.bestWpm = r.wpm;
     if (r.acc != null && (s.bestAcc === null || r.acc > s.bestAcc)) s.bestAcc = r.acc;
     s.avg = s.runs ? (s.avg * s.runs + r.time) / (s.runs + 1) : r.time;
@@ -579,8 +695,20 @@ var Store = (function () {
     save(mode, s);
     return { stats: s, isBest: isBest };
   }
+  function recordRated(mode, r) {
+    var s = load(mode);
+    s.runs++;
+    if (r.wpm != null && r.acc != null) {
+      if (s.bestWpm === null || r.wpm > s.bestWpm) s.bestWpm = r.wpm;
+      if (s.bestAcc === null || r.acc > s.bestAcc) s.bestAcc = r.acc;
+      s.rated++; s.totalWpm += r.wpm; s.totalAcc += r.acc;
+    }
+    updateAverages(s);
+    save(mode, s);
+    return s;
+  }
+  function recordWords(r) { return recordRated('words', r); }
   function average(s) { return s.avg; }
-  // The full practice list (defaults included) is stored once any change is made, so defaults can be deleted too.
   var LIST_KEY = PREFIX + 'practice-all', OLD_KEY = PREFIX + 'practice-list', P = 'practice:', DEFAULTS = ['abcdefg', 'hijklmnop', 'qrstuvwxyz'], MAX_PRACTICES = 63;
   function validPractice(t) { return typeof t === 'string' && /^[a-z]{1,30}$/.test(t); }
   function sane(a) {
@@ -592,7 +720,7 @@ var Store = (function () {
     try {
       var a = JSON.parse(localStorage.getItem(LIST_KEY));
       if (Array.isArray(a)) return sane(a);
-      var old = JSON.parse(localStorage.getItem(OLD_KEY)); // older versions stored only custom practices
+      var old = JSON.parse(localStorage.getItem(OLD_KEY));
       return sane(DEFAULTS.concat(Array.isArray(old) ? old : []));
     } catch (e) { return DEFAULTS.slice(); }
   }
@@ -600,7 +728,7 @@ var Store = (function () {
   function practices() { return list().map(function (t) { return { text: t }; }); }
   function addPractice(input) {
     var t = String(input).toLowerCase().replace(/[^a-z]/g, '');
-    if (!validPractice(t)) throw new Error('Enter 1 to 30 letters (a–z).');
+    if (!/^[a-z]{3,30}$/.test(t)) throw new Error('Enter 3 to 30 letters (a–z).');
     var l = list();
     if (l.indexOf(t) >= 0) throw new Error('That practice already exists.');
     if (l.length >= MAX_PRACTICES) throw new Error('Too many practices. Delete one first.');
@@ -613,20 +741,24 @@ var Store = (function () {
   }
 
   function exportJSON() {
-    var out = { app: 'alphabet-dash', version: 2, exported: new Date().toISOString() };
-    MODES.forEach(function (m) { out[m] = load(m); });
+    var out = { app: 'alphabet-dash', version: 3, exported: new Date().toISOString() };
+    MODES.forEach(function (m) {
+      var s = load(m);
+      if (NOTIME[m]) { delete s.best; delete s.avg; delete s.bestStamps; }
+      out[m] = s;
+    });
     var stats = {};
     practices().forEach(function (p) { stats[p.text] = load(P + p.text); });
     out.practice = { list: list(), stats: stats };
+    out.settings = Settings.get();
     return JSON.stringify(out, null, 2);
   }
   function importJSON(text) {
     var d = JSON.parse(text), n = 0;
     if (!d || d.app !== 'alphabet-dash') throw new Error('Not an Alphabet Dash stats file.');
     var p = d.practice && typeof d.practice === 'object' ? d.practice : null, custom = [];
-    // v2 files had only `custom` (defaults implied); accept both shapes
     if (p) custom = sane(Array.isArray(p.list) ? p.list : Array.isArray(p.custom) ? DEFAULTS.concat(p.custom) : DEFAULTS);
-    MODES.forEach(function (m) { if (d[m] && typeof d[m] === 'object') { save(m, clean(d[m])); n++; } });
+    MODES.forEach(function (m) { if (d[m] && typeof d[m] === 'object') { save(m, clean(d[m], NOTIME[m])); n++; } });
     if (p) {
       practices().forEach(function (x) { reset(P + x.text); });
       writeList(custom);
@@ -636,6 +768,7 @@ var Store = (function () {
       });
       n++;
     }
+    if (d.settings && typeof d.settings === 'object') { Settings.apply(d.settings); n++; }
     if (!n) throw new Error('No stats found in file.');
   }
   function reset(mode) { try { localStorage.removeItem(PREFIX + mode); } catch (e) {  } }
@@ -650,13 +783,13 @@ var Store = (function () {
     var m = Math.floor(t / 60);
     return m + ':' + (t - m * 60).toFixed(1).padStart(4, '0');
   }
-  return { load: load, record: record, average: average, exportJSON: exportJSON, importJSON: importJSON, reset: reset, resetAll: resetAll, practices: practices, addPractice: addPractice, deletePractice: deletePractice, fmt: fmt };
+  return { load: load, record: record, recordWords: recordWords, average: average, exportJSON: exportJSON, importJSON: importJSON, reset: reset, resetAll: resetAll, practices: practices, addPractice: addPractice, deletePractice: deletePractice, fmt: fmt };
 })();
 
 var Typing = (function () {
   function Typer(o) { this.o = o; this.reset(); }
   Typer.prototype.reset = function () {
-    this.pos = 0; this.correct = 0; this.errors = 0; this.t0 = 0; this.done = false; this.time = 0; this.stamps = [];
+    this.pos = 0; this.bad = []; this.badN = 0; this.correct = 0; this.errors = 0; this.t0 = 0; this.done = false; this.time = 0; this.stamps = [];
     if (this.o.onReset) this.o.onReset();
   };
   Typer.prototype.elapsed = function () { return this.done ? this.time : this.t0 ? (performance.now() - this.t0) / 1000 : 0; };
@@ -664,22 +797,29 @@ var Typing = (function () {
     var t = this.elapsed(), n = this.correct + this.errors;
     return { time: t, wpm: t > 0 ? (this.correct / 5) / (t / 60) : 0, acc: n ? (this.correct / n) * 100 : 100, stamps: this.stamps };
   };
-  // seconds between each pair of consecutive correct keystrokes: [{label:'A → B', t}]
   function intervals(stamps, target) {
     var out = [];
     for (var i = 1; i < stamps.length; i++) out.push({ label: target.charAt(i - 1) + ' → ' + target.charAt(i), t: (stamps[i] - stamps[i - 1]) / 1000 });
     return out;
   }
+  Typer.prototype.back = function () {
+    if (this.done || !this.pos || !(this.o.hard && this.o.hard())) return;
+    this.pos--;
+    if (this.bad[this.pos]) { this.bad[this.pos] = false; this.badN--; } else this.correct--;
+    this.stamps.pop();
+    if (this.o.onProgress) this.o.onProgress(this.pos);
+  };
   Typer.prototype.press = function (ch) {
-    if (this.done) return;
+    if (this.done || this.pos >= this.o.target.length) return;
     var want = this.o.target.charAt(this.pos);
     var ok = this.o.caseSensitive ? ch === want : ch.toLowerCase() === want.toLowerCase();
-    if (!ok) { this.errors++; if (this.o.onWrong) this.o.onWrong(this.pos); return; }
+    if (!ok) { this.errors++; Sound.play(false); if (this.o.onWrong) this.o.onWrong(this.pos, ch); if (!(this.o.hard && this.o.hard())) return; }
     var now = performance.now();
     if (!this.t0) { this.t0 = now; if (this.o.onStart) this.o.onStart(); }
-    this.stamps.push(now);
-    this.pos++; this.correct++;
-    if (this.pos === this.o.target.length) {
+    this.stamps.push(now); if (ok) Sound.play(true);
+    if (!ok) { this.bad[this.pos] = true; this.badN++; }
+    this.pos++; if (ok) this.correct++;
+    if (this.pos === this.o.target.length && !(this.o.strict && this.badN)) {
       this.time = (performance.now() - this.t0) / 1000; this.done = true;
       if (this.o.onProgress) this.o.onProgress(this.pos);
       this.o.onFinish(this.stats());
@@ -696,7 +836,7 @@ var Typing = (function () {
         parent = word;
       }
       var s = document.createElement('span');
-      s.className = 'ch'; s.textContent = target.charAt(i);
+      s.className = 'ch'; s.textContent = s.dataset.c = target.charAt(i);
       parent.appendChild(s); spans.push(s);
       if (target.charAt(i) === ' ') word = null;
     }
@@ -709,7 +849,8 @@ var Typing = (function () {
       if (e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains('modal-open')) return;
       var t = e.target;
       if (t !== cap && t.closest && t.closest('button, a, input, textarea, select, label')) return;
-      if (e.key === 'Enter') { e.preventDefault(); active().restart(); }
+      if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) active().restart(); }
+      else if (e.key === 'Backspace') { e.preventDefault(); active().back(); }
       else if (e.key.length === 1) { e.preventDefault(); if (!e.repeat) active().press(e.key); }
     });
     cap.addEventListener('input', function () {
@@ -725,37 +866,87 @@ var Typing = (function () {
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var view = 'alphabet', modes = {};
-  var ivData = {}, ivSort = 0, SORTS = ['Longest Delay', 'Shortest Delay', 'Alphabetical']; // interval data is in-memory only, never exported
+  var view = 'alphabet', modes = {}, WORDS_ID = '~words';
+  var ivData = {}, ivSort = 0, SORTS = ['Longest Delay', 'Shortest Delay', 'Alphabetical'];
 
-  function paintFn(getSpans) {
-    return function (pos) { getSpans().forEach(function (s, i) { s.className = 'ch' + (i < pos ? ' done' : i === pos ? ' cur' : ''); }); };
+  function paintFn(getSpans, ghost) {
+    return function (pos) {
+      getSpans().forEach(function (s, i) {
+        var w = i < pos ? s.dataset.t : undefined;
+        if (i >= pos) delete s.dataset.t;
+        var want = w !== undefined ? w : s.dataset.c;
+        if (s.textContent !== want) s.textContent = want;
+        s.className = 'ch' + (i < pos ? ' done' : i === pos ? ' cur' : '') + (w !== undefined ? ' bad' : '');
+      });
+      if (ghost) ghost.mark();
+    };
   }
   function flash(s) { s.classList.remove('err'); void s.offsetWidth; s.classList.add('err'); }
+  function wrongAt(s, ch, upper) {
+    flash(s);
+    if (Settings.v('hardMode')) s.dataset.t = ch === ' ' ? '\u2423' : upper ? ch.toUpperCase() : ch;
+  }
+  function Ghost(getSpans, getKey) {
+    var g = { pos: -1, d: null }, caret = null;
+    function place() {
+      var sp = getSpans(), n = sp ? sp.length : 0;
+      if (!n) return;
+      if (!caret) { caret = document.createElement('i'); caret.className = 'ghost-caret'; caret.setAttribute('aria-hidden', 'true'); }
+      if (g.pos < 0) { caret.hidden = true; return; }
+      var box = sp[0].closest('.chars');
+      if (caret.parentNode !== box) box.appendChild(caret);
+      caret.hidden = false;
+      var p = Math.min(g.pos, n), i = Math.min(Math.floor(p), n - 1), a = sp[i], b = sp[i + 1];
+      var x = a.offsetLeft, xb = b && b.offsetTop === a.offsetTop ? b.offsetLeft : a.offsetLeft + a.offsetWidth;
+      x += (xb - x) * (p - i);
+      caret.style.height = a.offsetHeight + 'px';
+      caret.style.transform = 'translate(' + (x - 1) + 'px,' + a.offsetTop + 'px)';
+    }
+    g.mark = place;
+    g.set = function (p) { g.pos = p; place(); };
+    g.reset = function () {
+      var s = Store.load(getKey());
+      g.d = s.best !== null ? { best: s.best, offs: s.bestStamps } : null;
+      g.set(g.d && Settings.v('shadowBest') ? 0 : -1);
+    };
+    g.tick = function (t) {
+      if (!g.d || !Settings.v('shadowBest')) return g.set(-1);
+      var n = getSpans().length, o = g.d.offs, ms = t * 1000, p;
+      if (o) {
+        var k = 0, f = 0;
+        while (k < o.length && o[k] <= ms) k++;
+        if (k > 0 && k < o.length && o[k] > o[k - 1]) f = (ms - o[k - 1]) / (o[k] - o[k - 1]);
+        p = (k + f) * n / o.length;
+      } else p = Math.min(n, 1 + (n - 1) * t / g.d.best);
+      g.set(p);
+    };
+    return g;
+  }
 
   modes.alphabet = (function () {
-    var TARGET = 'abcdefghijklmnopqrstuvwxyz', spans = null, raf = 0, paint = paintFn(function () { return spans; });
-    function tick() { $('a-time').textContent = Store.fmt(typer.elapsed(), 4); raf = requestAnimationFrame(tick); }
+    var TARGET = 'abcdefghijklmnopqrstuvwxyz', spans = null, raf = 0, ghost = Ghost(function () { return spans; }, function () { return 'alphabet'; }), paint = paintFn(function () { return spans; }, ghost);
+    function tick() { $('a-time').textContent = Store.fmt(typer.elapsed(), 4); ghost.tick(typer.elapsed()); raf = requestAnimationFrame(tick); }
     var typer = new Typing.Typer({
-      target: TARGET, caseSensitive: false,
+      target: TARGET, caseSensitive: false, strict: true, hard: function () { return Settings.v('hardMode'); }, 
       onReset: function () {
         cancelAnimationFrame(raf);
         $('stage-alphabet').classList.remove('finished');
         $('a-time').textContent = Store.fmt(0, 4);
+        ghost.reset();
         $('a-note').textContent = '';
         $('a-hint').innerHTML = 'Press <kbd>A</kbd> to begin';
         if (spans) paint(0);
       },
       onStart: function () { $('a-hint').innerHTML = '&nbsp;'; raf = requestAnimationFrame(tick); },
       onProgress: paint,
-      onWrong: function (pos) { flash(spans[pos]); },
+      onWrong: function (pos, ch) { wrongAt(spans[pos], ch, true); },
       onFinish: function (r) {
         cancelAnimationFrame(raf);
         var time = Math.round(r.time * 1e4) / 1e4;
         $('a-time').textContent = Store.fmt(time, 4);
         $('stage-alphabet').classList.add('finished');
         $('a-hint').innerHTML = 'Press <kbd>Enter</kbd> to go again';
-        var res = Store.record('alphabet', { time: time });
+        var res = Store.record('alphabet', { time: time, stamps: r.stamps }); ghost.set(-1);
         ivData.alphabet = Typing.intervals(r.stamps, TARGET.toUpperCase());
         if (res.isBest && res.stats.runs > 1) $('a-note').textContent = 'New personal best!';
         renderStats();
@@ -763,12 +954,12 @@ var Typing = (function () {
     });
     spans = Typing.render($('alphabet'), TARGET.toUpperCase(), false);
     paint(0);
-    return { press: function (c) { typer.press(c); }, restart: function () { typer.reset(); }, enter: function () {}, leave: function () { typer.reset(); } };
+    return { press: function (c) { typer.press(c); }, restart: function () { typer.reset(); }, back: function () { typer.back(); }, enter: function () {}, leave: function () { typer.reset(); }, sync: function () { if (!typer.t0 && !typer.done) ghost.reset(); } };
   })();
 
   modes.daily = (function () {
     var KEY = 'alphabetdash:v1:daily-challenge', challenge, typer = null, spans = null, raf = 0, ready = false;
-    var paint = paintFn(function () { return spans; });
+    var lastW = 0, ghost = Ghost(function () { return spans; }, function () { return 'daily'; }), paint = paintFn(function () { return spans; }, ghost);
 
     function loadChallenge() {
       var today = DailyGen.dateKey(new Date());
@@ -780,13 +971,12 @@ var Typing = (function () {
       try { localStorage.setItem(KEY, JSON.stringify(fresh)); } catch (e) {  }
       return fresh;
     }
-    function readouts() {
+    function readouts(force) {
       var r = typer.stats();
-      $('d-time').textContent = Store.fmt(r.time);
-      $('d-wpm').textContent = Math.round(r.wpm);
+      if (force || performance.now() - lastW >= 400) { lastW = performance.now(); $('d-wpm').textContent = Math.round(r.wpm); }
       $('d-acc').textContent = r.acc.toFixed(1) + '%';
     }
-    function tick() { readouts(); raf = requestAnimationFrame(tick); }
+    function tick() { readouts(); ghost.tick(typer.elapsed()); raf = requestAnimationFrame(tick); }
 
     function mount() {
       challenge = loadChallenge();
@@ -794,32 +984,34 @@ var Typing = (function () {
       $('d-num').textContent = 'Daily Dash #' + Math.max(1, DailyGen.dailyNumber(new Date()));
       $('d-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
       typer = new Typing.Typer({
-        target: target, caseSensitive: true,
+        target: target, caseSensitive: true, hard: function () { return Settings.v('hardMode'); }, 
         onReset: function () {
           cancelAnimationFrame(raf);
           $('stage-daily').classList.remove('finished');
           $('d-note').textContent = '';
+          ghost.reset();
           $('d-hint').innerHTML = 'Start typing to begin';
-          if (spans && typer) { paint(0); readouts(); }
+          if (spans && typer) { paint(0); readouts(true); }
         },
         onStart: function () { $('d-hint').innerHTML = '&nbsp;'; raf = requestAnimationFrame(tick); },
         onProgress: paint,
-        onWrong: function (pos) { flash(spans[pos]); if (!typer.t0) readouts(); },
+        onWrong: function (pos, ch) { wrongAt(spans[pos], ch, false); if (!typer.t0) readouts(true); },
         onFinish: function (r) {
-          cancelAnimationFrame(raf); readouts();
+          cancelAnimationFrame(raf); readouts(true); ghost.set(-1);
           $('stage-daily').classList.add('finished');
           $('d-hint').innerHTML = 'Press <kbd>Enter</kbd> to try again';
-          var res = Store.record('daily', { time: r.time, wpm: r.wpm, acc: r.acc });
+          var res = Store.record('daily', { wpm: r.wpm, acc: r.acc });
           if (res.isBest && res.stats.runs > 1) $('d-note').textContent = 'New personal best!';
           renderStats();
         }
       });
       spans = Typing.render($('d-text'), target, true);
-      paint(0); readouts();
+      paint(0); readouts(true);
     }
 
     return {
       press: function (c) { if (ready) typer.press(c); },
+      back: function () { if (ready) typer.back(); },
       restart: function () {
         if (!ready) return;
 
@@ -833,13 +1025,25 @@ var Typing = (function () {
           $('d-loading').hidden = true; $('stage-daily').hidden = false;
         }, 30);
       },
-      leave: function () { if (ready) typer.reset(); }
+      leave: function () { if (ready) typer.reset(); },
+      sync: function () { if (ready && typer && !typer.t0 && !typer.done) ghost.reset(); }
     };
   })();
 
   modes.practice = (function () {
-    var cur = null, typer = null, spans = null, raf = 0, paint = paintFn(function () { return spans; });
-    function tick() { $('p-time').textContent = Store.fmt(typer.elapsed(), 4); raf = requestAnimationFrame(tick); }
+    var cur = null, typer = null, spans = null, raf = 0, wLast = 0, lastEnter = 0, inner = null, lineOf = [], lineH = 0, top = 0, total = 0;
+    var ghost = Ghost(function () { return spans; }, function () { return 'practice:' + cur; });
+    var paint = paintFn(function () { return spans; }, ghost);
+    function wRead(force) {
+      var r = typer.stats(), now = performance.now();
+      if (force || now - wLast >= 400) { wLast = now; $('w-wpm').textContent = Math.round(r.wpm); }
+      $('w-acc').textContent = r.acc.toFixed(1) + '%';
+    }
+    function tick() {
+      if (cur === WORDS_ID) wRead();
+      else { $('p-time').textContent = Store.fmt(typer.elapsed(), 4); ghost.tick(typer.elapsed()); }
+      raf = requestAnimationFrame(tick);
+    }
 
     function menu() {
       var g = $('p-grid');
@@ -859,6 +1063,11 @@ var Typing = (function () {
         w.appendChild(d);
         g.appendChild(w);
       });
+      var ws = Store.load('words'), ww = document.createElement('div'), wa = document.createElement('a'), wt = document.createElement('span'), wsub = document.createElement('span');
+      ww.className = 'card-wrap'; wa.className = 'card'; wa.href = '#practice/' + WORDS_ID;
+      wt.className = 'card-text small'; wt.textContent = 'WORD PRACTICE';
+      wsub.className = 'card-sub'; wsub.textContent = ws.bestWpm === null ? 'No runs yet' : 'Best ' + Math.round(ws.bestWpm) + ' WPM';
+      wa.appendChild(wt); wa.appendChild(wsub); ww.appendChild(wa); g.insertBefore(ww, g.firstChild);
       var add = document.createElement('button');
       add.type = 'button'; add.className = 'card plus'; add.textContent = '+';
       add.setAttribute('aria-label', 'Add custom practice');
@@ -869,26 +1078,28 @@ var Typing = (function () {
     function open(text) {
       cancelAnimationFrame(raf);
       cur = text; spans = null;
+      $('w-opts').hidden = true; $('p-solo').hidden = false; $('w-read').hidden = true; $('w-tip').hidden = true; $('p-text').className = 'chars alphabet'; $('p-text').style.height = ''; inner = null; lineOf = [];
       typer = new Typing.Typer({
-        target: text, caseSensitive: false,
+        target: text, caseSensitive: false, strict: true, hard: function () { return Settings.v('hardMode'); }, 
         onReset: function () {
           cancelAnimationFrame(raf);
           $('stage-practice').classList.remove('finished');
           $('p-time').textContent = Store.fmt(0, 4);
+          ghost.reset();
           $('p-note').textContent = '';
           $('p-hint').innerHTML = 'Press <kbd>' + text.charAt(0).toUpperCase() + '</kbd> to begin';
           if (spans) paint(0);
         },
         onStart: function () { $('p-hint').innerHTML = '&nbsp;'; raf = requestAnimationFrame(tick); },
         onProgress: paint,
-        onWrong: function (pos) { flash(spans[pos]); },
+        onWrong: function (pos, ch) { wrongAt(spans[pos], ch, true); },
         onFinish: function (r) {
           cancelAnimationFrame(raf);
           var time = Math.round(r.time * 1e4) / 1e4;
           $('p-time').textContent = Store.fmt(time, 4);
           $('stage-practice').classList.add('finished');
           $('p-hint').innerHTML = 'Press <kbd>Enter</kbd> to go again';
-          var res = Store.record('practice:' + cur, { time: time });
+          var res = Store.record('practice:' + cur, { time: time, stamps: r.stamps }); ghost.set(-1);
           ivData['practice:' + cur] = Typing.intervals(r.stamps, text.toUpperCase());
           if (res.isBest && res.stats.runs > 1) $('p-note').textContent = 'New personal best!';
           renderStats();
@@ -900,6 +1111,66 @@ var Typing = (function () {
       paint(0);
       $('p-menu').hidden = true; $('stage-practice').hidden = false;
     }
+    function openWords() {
+      cancelAnimationFrame(raf);
+      cur = WORDS_ID; spans = null;
+      var punct = Settings.v('punctuation'), text = DailyGen.words(Settings.v('wordCount'), punct);
+      typer = new Typing.Typer({
+        target: text, caseSensitive: punct, hard: function () { return Settings.v('hardMode'); }, 
+        onReset: function () {
+          cancelAnimationFrame(raf);
+          $('stage-practice').classList.remove('finished');
+          $('p-note').textContent = '';
+          $('p-hint').innerHTML = 'Start typing to begin';
+          ghost.reset();
+          if (spans && typer) { paint(0); scrollWords(0); wRead(true); }
+        },
+        onStart: function () { $('p-hint').innerHTML = '&nbsp;'; raf = requestAnimationFrame(tick); },
+        onProgress: function (pos) { paint(pos); scrollWords(pos); },
+        onWrong: function (pos, ch) { wrongAt(spans[pos], ch, false); if (!typer.t0) wRead(true); },
+        onFinish: function (r) {
+          cancelAnimationFrame(raf); wRead(true);
+          $('stage-practice').classList.add('finished');
+          $('p-hint').innerHTML = 'Press <kbd>Enter</kbd> to retry';
+          Store.recordWords({ wpm: r.wpm, acc: r.acc });
+          renderStats();
+        }
+      });
+      var box = $('p-text');
+      box.className = 'chars sentences paged'; box.style.fontSize = ''; top = 0;
+      box.textContent = '';
+      inner = document.createElement('div'); inner.className = 'lines'; box.appendChild(inner);
+      spans = Typing.render(inner, text, true);
+      $('w-opts').hidden = false; $('p-solo').hidden = true; $('w-read').hidden = false; $('w-tip').hidden = false;
+      $('p-menu').hidden = true; $('stage-practice').hidden = false;
+      paint(0); wRead(true); layoutWords();
+    }
+    function computeLines() {
+      var last = -1e9, line = -1;
+      lineOf = spans.map(function (s) {
+        var y = s.offsetTop;
+        if (y - last > lineH / 2) { line++; last = y; }
+        return line;
+      });
+      total = line + 1;
+    }
+    function scrollWords(pos) {
+      if (!spans || !inner || !lineOf.length) return;
+      if (Settings.v('hardMode')) computeLines();
+      var L = lineOf[Math.min(pos, lineOf.length - 1)];
+      if (L > top + 2) top = Math.max(top, Math.min(L - 2, Math.max(0, total - 5)));
+      else if (L < top) top = L;
+      inner.style.transform = 'translateY(' + (-top * lineH) + 'px)';
+    }
+    function layoutWords() {
+      if (cur !== WORDS_ID || !spans || !inner) return;
+      var lh = parseFloat(getComputedStyle($('p-text')).lineHeight);
+      if (!lh) return;
+      lineH = lh; computeLines();
+      $('p-text').style.height = Math.min(5, total) * lh + 'px';
+      scrollWords(typer ? typer.pos : 0);
+    }
+    window.addEventListener('resize', layoutWords);
     function toMenu() {
       cancelAnimationFrame(raf);
       cur = null; typer = null;
@@ -910,14 +1181,23 @@ var Typing = (function () {
     return {
       current: function () { return cur; },
       press: function (c) { if (typer) typer.press(c); },
-      restart: function () { if (typer) typer.reset(); },
+      back: function () { if (typer) typer.back(); },
+      restart: function () {
+        if (!typer) return;
+        var now = performance.now(), twice = now - lastEnter < 300;
+        lastEnter = now;
+        if (cur === WORDS_ID && twice) { lastEnter = 0; openWords(); } else typer.reset();
+      },
+      again: function () { if (typer) typer.reset(); },
+      regen: function () { if (cur === WORDS_ID) openWords(); },
+      sync: function () { if (typer && !typer.t0 && !typer.done) ghost.reset(); },
       enter: function (arg) {
-        var ok = arg && Store.practices().some(function (p) { return p.text === arg; });
-        if (ok) { if (cur !== arg) open(arg); else typer.reset(); } else toMenu();
+        var ok = arg === WORDS_ID || arg && Store.practices().some(function (p) { return p.text === arg; });
+        if (ok) { if (cur !== arg) (arg === WORDS_ID ? openWords : open)(arg); else { typer.reset(); layoutWords(); } } else toMenu();
       },
       leave: function () { if (typer) typer.reset(); },
       refresh: function () {
-        if (cur && !Store.practices().some(function (p) { return p.text === cur; })) location.hash = '#practice';
+        if (cur && cur !== WORDS_ID && !Store.practices().some(function (p) { return p.text === cur; })) location.hash = '#practice';
         else if (!cur) menu();
       }
     };
@@ -988,13 +1268,11 @@ var Typing = (function () {
   function statsKey() {
     if (view !== 'practice') return view;
     var c = modes.practice.current();
-    return c ? 'practice:' + c : null;
+    return c ? (c === WORDS_ID ? 'words' : 'practice:' + c) : null;
   }
-  function refresh() { modes.practice.refresh(); renderStats(); }
+  function refresh() { modes.practice.refresh(); renderStats(); if (modes[view].sync) modes[view].sync(); }
 
   function row(label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; }
-  // Card is out of flow. Side mode: right of the stats, from the typing area's bottom to the Reset button's bottom.
-  // Falls back to sitting under the stats when the right margin is under 200px. Uses offset* (ignores rubber-band translate).
   function placeCard() {
     var card = $('iv'), st = $('stats'), stage = $(view === 'practice' ? 'stage-practice' : 'stage-alphabet'), v = $('view-' + view);
     if (card.hidden || view === 'daily') return;
@@ -1019,42 +1297,51 @@ var Typing = (function () {
     ol.scrollTop = top;
   }
   window.addEventListener('resize', placeCard);
-  $('iv-sort').addEventListener('click', function () { ivSort = (ivSort + 1) % SORTS.length; this.blur(); renderIntervals(); }); // blur so Enter still restarts the run
+  $('iv-sort').addEventListener('click', function () { ivSort = (ivSort + 1) % SORTS.length; this.blur(); renderIntervals(); });
   function renderStats() {
     renderIntervals();
     var key = statsKey();
     $('stats').hidden = !key;
     if (!key) return;
     var s = Store.load(key), f = Store.fmt;
-    var daily = view === 'daily';
-    $('stats-title').textContent = view === 'practice' ? 'Statistics · ' + modes.practice.current().toUpperCase() : 'Statistics';
+    var daily = view === 'daily', rated = daily || key === 'words';
+    $('pb').hidden = rated;
+    $('stats-title').textContent = view === 'practice' ? 'Statistics · ' + (key === 'words' ? 'WORD PRACTICE' : modes.practice.current().toUpperCase()) : 'Statistics';
     $('pb').textContent = 'Personal best: ' + (s.best === null ? '–' : s.best.toFixed(daily ? 3 : 4) + 's');
-    $('stats-list').innerHTML = !daily
+    $('stats-list').innerHTML = !rated
       ? row('Average', f(Store.average(s), 4)) + row('Runs', s.runs)
       : row('Best WPM', s.bestWpm === null ? '–' : Math.round(s.bestWpm)) +
         row('Best accuracy', s.bestAcc === null ? '–' : s.bestAcc.toFixed(1) + '%') +
         row('Average WPM', s.avgWpm === null ? '–' : Math.round(s.avgWpm)) +
         row('Average accuracy', s.avgAcc === null ? '–' : s.avgAcc.toFixed(1) + '%') +
         row('Runs', s.runs);
-    placeCard(); // stats rows are final now
+    placeCard();
   }
   $('reset').addEventListener('click', function () {
     var key = statsKey();
     if (!key) return;
-    var name = view === 'alphabet' ? 'Alphabet Dash' : view === 'daily' ? 'Daily Dash' : 'Practice ' + modes.practice.current().toUpperCase();
+    var name = view === 'alphabet' ? 'Alphabet Dash' : view === 'daily' ? 'Daily Dash' : key === 'words' ? 'Word Practice' : 'Practice ' + modes.practice.current().toUpperCase();
     Dialogs.confirm('Reset ' + name + ' statistics?', 'This clears the personal best, average and run count for ' + name + '. Nothing else is affected. This cannot be undone.', 'Reset').then(function (ok) {
       if (!ok) return;
       Store.reset(key);
+      delete ivData[key];
+      (modes[view].again || modes[view].restart)();
       refresh();
       $('msg').textContent = name + ' statistics reset.';
     });
   });
   $('reset-all').addEventListener('click', function () {
-    Dialogs.confirm('Reset everything?', 'This clears all Alphabet Dash, Daily Dash and Practice statistics, deletes your custom practices and restores the three default practices. This cannot be undone.', 'Reset all').then(function (ok) {
+    Dialogs.confirm('Reset everything?', 'This clears all Alphabet Dash, Daily Dash and Practice statistics, deletes your custom practices and restores the three default practices and all settings. This cannot be undone.', 'Reset all').then(function (ok) {
       if (!ok) return;
       Store.resetAll();
+      Settings.reset();
+      ivData = {};
+      $('msg').textContent = '';
+      syncToggles();
       refresh();
-      $('msg').textContent = 'All statistics reset.';
+      var m = modes[view];
+      (m.again || m.restart)();
+      if (view === 'practice') modes.practice.regen();
     });
   });
   $('export').addEventListener('click', function () {
@@ -1068,7 +1355,7 @@ var Typing = (function () {
     var file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    file.text().then(function (t) { Store.importJSON(t); refresh(); $('msg').textContent = 'Imported.'; })
+    file.text().then(function (t) { Store.importJSON(t); syncToggles(); modes.practice.regen(); refresh(); $('msg').textContent = 'Imported.'; })
       .catch(function (err) { $('msg').textContent = 'Import failed: ' + err.message; });
   });
 
@@ -1083,6 +1370,7 @@ var Typing = (function () {
     $('msg').textContent = '';
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     modes[name].enter(arg);
+    if (modes[name].sync) modes[name].sync();
     renderStats();
   }
   var route = function () {
@@ -1090,6 +1378,39 @@ var Typing = (function () {
     show(h[0] === 'daily' || h[0] === 'practice' ? h[0] : 'alphabet', h[1] || '');
   };
   window.addEventListener('hashchange', route);
+
+  var PRESETS = [10, 20, 30, 50], otherOpen = false;
+  function syncToggles() {
+    document.documentElement.classList.toggle('hard', Settings.v('hardMode'));
+    [['t-shadow', 'shadowBest'], ['t-hard', 'hardMode'], ['t-punct', 'punctuation']].forEach(function (p) { $(p[0]).setAttribute('aria-checked', String(Settings.v(p[1]))); });
+    var n = Settings.v('wordCount'), custom = PRESETS.indexOf(n) < 0, other = $('w-other');
+    document.querySelectorAll('#w-count button[data-n]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.n === n)); });
+    $('w-other-btn').setAttribute('aria-pressed', String(custom || otherOpen));
+    other.hidden = !(custom || otherOpen);
+    if (document.activeElement !== other) other.value = custom ? n : '';
+  }
+  function setWords(n) { if (n !== Settings.v('wordCount')) { Settings.set('wordCount', n); modes.practice.regen(); } syncToggles(); }
+  document.querySelectorAll('#w-count button[data-n]').forEach(function (b) {
+    b.addEventListener('click', function () { otherOpen = false; setWords(+b.dataset.n); b.blur(); });
+  });
+  $('w-other-btn').addEventListener('click', function () { otherOpen = true; syncToggles(); this.blur(); $('w-other').focus(); });
+  function commitOther() {
+    var v = $('w-other').value.trim(), n = +v;
+    if (v && n % 1 === 0 && n >= 1 && n <= 500) setWords(n);
+  }
+  $('w-other').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); commitOther(); this.blur(); } });
+  $('w-other').addEventListener('change', commitOther);
+  $('w-other').addEventListener('blur', function () { otherOpen = false; syncToggles(); });
+  [['t-shadow', 'shadowBest'], ['t-hard', 'hardMode'], ['t-punct', 'punctuation']].forEach(function (p) {
+    $(p[0]).addEventListener('click', function () {
+      Settings.set(p[1], !Settings.v(p[1])); syncToggles(); this.blur();
+      var m = modes[view];
+      if (p[1] === 'punctuation') modes.practice.regen();
+      else if (p[1] === 'hardMode') (m.again || m.restart)();
+      else if (m.sync) m.sync();
+    });
+  });
+  syncToggles();
 
   Typing.bind(function () { return modes[view]; });
   route();
