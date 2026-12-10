@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://alphabetdash.pages.dev/sitemap.xml
+Sitemap: https://alphabetdash.party/sitemap.xml
