@@ -1,3 +1,4 @@
+/*
 export function onRequest({ request, next }) {
   const url = new URL(request.url);
   if (url.hostname === "alphabetdash.pages.dev") {
