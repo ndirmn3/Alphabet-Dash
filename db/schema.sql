@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS record (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  time_ms REAL NOT NULL,
+  stamps TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
