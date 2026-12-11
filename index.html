@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Type the Alphabet Game | Free Alphabet Typing Test | Alphabet Dash</title>
+<title>Alphabet Dash | Type the Alphabet Game</title>
 <meta name="description" content="Free type the alphabet game: type A to Z as fast as you can and race your personal best. Plus a daily typing challenge and practice drills. No signup.">
 <link rel="canonical" href="https://alphabetdash.party/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Type the Alphabet Game | Free Alphabet Typing Test | Alphabet Dash">
+<meta property="og:title" content="Alphabet Dash | Type the Alphabet Game">
 <meta property="og:description" content="Type A to Z as fast as you can, then take on the Daily Dash.">
 <meta property="og:url" content="https://alphabetdash.party/">
 <meta property="og:image" content="https://alphabetdash.party/images/og.png">
@@ -36,7 +36,7 @@
 <style>
 
 :root {
-  --bg: #ffffff; --ink: #14161a; --faint: #8c93a0; --mute: #596070; --line: #dcdfe4; --accent: #1d4ed8; --panel: #f5f6f8; --bad: #c62828; --r: 4px;
+  --bg: #ffffff; --ink: #14161a; --faint: #8c93a0; --mute: #596070; --line: #dcdfe4; --accent: #1d4ed8; --panel: #f5f6f8; --bad: #c62828; --yellow: #FFB400; --r: 4px;
   --sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   color-scheme: light;
 }
@@ -75,14 +75,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .brand img { width: 28px; height: 28px; display: block; }
 .nav-link { text-decoration: none; color: var(--mute); transition: color .2s; }
 .nav-link:hover, .nav-link[aria-current] { color: var(--ink); }
-.nav-link[aria-current] { box-shadow: 0 1px 0 var(--accent); }
+.nav-link[aria-current] { box-shadow: 0 1px 0 var(--yellow); }
 
 .page { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 1rem clamp(1rem, 4vw, 2.5rem) 2rem; }
 .view { width: min(1120px, 100%); min-width: 0; }
 .stage { container-type: inline-size; width: 100%; text-align: center; outline: none; }
 .hint { margin: 0 0 2.2rem; min-height: 1.3em; color: var(--mute); font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; }
 .errs { height: 0; margin: 0; position: relative; top: -1.55rem; overflow: visible; text-align: center; color: var(--accent); font-size: .8rem; line-height: 1; letter-spacing: .04em; text-transform: uppercase; }
-.hint kbd { font: inherit; color: var(--ink); border-bottom: 2px solid var(--accent); padding: 0 .15em; }
+.hint kbd { font: inherit; color: var(--ink); border-bottom: 2px solid var(--yellow); padding: 0 .15em; }
 
 .chars { font-family: var(--sans); font-weight: 500; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }
 .chars .ch { position: relative; color: var(--faint); transition: color .12s; border-radius: var(--r); }
@@ -105,7 +105,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .readout.solo dd { font-size: clamp(2.2rem, 5vw, 3.4rem); }
 .stage.finished .readout dd.main { color: var(--accent); }
 .note { margin: 1.2rem 0 0; min-height: 1.5em; color: var(--accent); font-size: 1rem; }
-.daily-num { margin: 0 0 .7rem; font-family: var(--sans); font-size: 1.5rem; color: var(--accent); }
+.daily-num { margin: 0 0 .7rem; font-family: var(--sans); font-size: 1.5rem; color: var(--yellow); }
 .page { position: relative; }
 .intervals { position: absolute; left: 0; right: 0; margin: 0 auto; width: min(520px, calc(100% - 2rem)); text-align: left; padding: 1rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); display: flex; flex-direction: column; max-height: min(30rem, 70dvh); min-width: 0; }
 .intervals.side { max-height: none; margin: 0; right: auto; }
@@ -114,7 +114,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .iv-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .iv-tabs { display: flex; gap: 1rem; }
 .iv-tab { border: 0; background: none; padding: .2rem 0; cursor: pointer; font: inherit; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
-.iv-tab[aria-selected="true"] { color: var(--ink); box-shadow: 0 1px 0 var(--accent); }
+.iv-tab[aria-selected="true"] { color: var(--ink); box-shadow: 0 1px 0 var(--yellow); }
 #iv-list .iv-empty { color: var(--mute); font-style: italic; border-bottom: 0; }
 .iv-head .btn { padding: .3rem .6rem; font-size: .76rem; }
 #iv-list { list-style: none; margin: 0; padding: 0 .4rem 0 0; overflow-y: auto; min-height: 0; overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
@@ -189,7 +189,7 @@ html.reduce-motion .lines { transition: none; }
 .btn.tgl::before { content: ''; flex: none; width: 1.7rem; height: 1rem; border-radius: var(--r); background-color: var(--faint); transition: background-color .15s; }
 .btn.tgl::before { order: -2; }
 .btn.tgl::after { content: ''; order: -1; flex: none; width: .7rem; height: .7rem; margin: 0 .85rem 0 -2rem; border-radius: var(--r); background: var(--bg); transition: margin .15s; }
-.btn.tgl[aria-checked="true"]::before { background-color: var(--accent); }
+.btn.tgl[aria-checked="true"]::before { background-color: var(--yellow); }
 .btn.tgl[aria-checked="true"]::after { margin: 0 .15rem 0 -1.3rem; }
 .opts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; margin: 0 0 1.6rem; }
 .opts .btn { padding: .35rem .7rem; font-size: .8rem; }
@@ -207,8 +207,9 @@ html.reduce-motion .lines { transition: none; }
 .faq summary { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .75rem 1rem; cursor: pointer; list-style: none; font-size: .95rem; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: '+'; flex: none; color: var(--mute); font-family: var(--sans); font-size: 1.3rem; line-height: 1; transition: transform .2s; }
-.faq details[open] summary::after { transform: rotate(45deg); color: var(--accent); }
-.faq summary:hover { color: var(--accent); }
+.faq details[open] summary::after { transform: rotate(45deg); color: var(--yellow); }
+.faq summary:hover { color: var(--yellow); }
+::selection { background: color-mix(in srgb, var(--yellow) 45%, transparent); }
 html, body, .faq, .faq details { overflow-anchor: none; }
 .faq details.closing summary::after { transform: none; color: var(--mute); }
 .faq details p { margin: 0; padding: 0 1rem 1rem; color: var(--mute); font-size: .9rem; line-height: 1.55; }@media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
@@ -1055,14 +1056,30 @@ var Typing = (function () {
   var siteBest = null;
   function renderSite() {
     var el = $('wr');
-    el.hidden = siteBest === null || view !== 'alphabet';
-    if (!el.hidden) el.textContent = 'Site record: ' + (siteBest / 1000).toFixed(4) + 's';
+    var t = view === 'alphabet' && siteBest !== null ? 'Site record: ' + (siteBest / 1000).toFixed(4) + 's'
+      : view === 'daily' && dailyBest !== null ? "Today's best WPM: " + dailyBest.toFixed(1) : null;
+    el.hidden = t === null;
+    if (t !== null) el.textContent = t;
   }
-  function siteFetch(opts) {
-    return fetch('/api/record', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  function siteFetch(opts, url) {
+    return fetch(url || '/api/record', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
   function loadSite() {
     siteFetch().then(function (d) { if (d && typeof d.time_ms === 'number') { siteBest = d.time_ms; renderSite(); } });
+  }
+  var dailyBest = null, dailyN = 0;
+  function loadDaily(n) {
+    dailyN = n; dailyBest = null; renderSite();
+    siteFetch(undefined, '/api/daily?n=' + n).then(function (d) { if (d && dailyN === n && typeof d.wpm === 'number') { dailyBest = d.wpm; renderSite(); } });
+  }
+  function submitDaily(wpm, note) {
+    var n = dailyN;
+    if (!n || !(wpm > 0) || (dailyBest !== null && wpm <= dailyBest)) return;
+    siteFetch({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: n, wpm: Math.round(wpm * 100) / 100 }) }, '/api/daily').then(function (d) {
+      if (!d || typeof d.wpm !== 'number' || dailyN !== n) return;
+      dailyBest = d.wpm; renderSite();
+      if (d.updated) note.textContent = (note.textContent ? note.textContent + ' ' : '') + 'New best WPM for today!';
+    });
   }
   function submitSite(stamps, note) {
     var offs = stamps.map(function (x) { return Math.round((x - stamps[0]) * 10) / 10; });
@@ -1133,7 +1150,9 @@ var Typing = (function () {
     function mount() {
       challenge = loadChallenge();
       var target = challenge.sentences.join(' ');
-      $('d-num').textContent = 'Daily Dash #' + Math.max(1, DailyGen.dailyNumber(new Date()));
+      var dn = Math.max(1, DailyGen.dailyNumber(new Date()));
+      $('d-num').textContent = 'Daily Dash #' + dn;
+      loadDaily(dn);
       $('d-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
       typer = new Typing.Typer({
         target: target, caseSensitive: true, hard: function () { return Settings.v('hardMode'); }, 
@@ -1154,6 +1173,7 @@ var Typing = (function () {
           $('d-hint').innerHTML = 'Press <kbd>Enter</kbd> to try again';
           var res = Store.record('daily', { wpm: r.wpm, acc: r.acc });
           if (res.isBest && res.stats.runs > 1) $('d-note').textContent = 'New personal best!';
+          submitDaily(r.wpm, $('d-note'));
           renderStats();
         }
       });
@@ -1552,7 +1572,7 @@ var Typing = (function () {
     document.querySelectorAll('[data-view]').forEach(function (a) {
       if (a.classList.contains('nav-link')) { if (a.dataset.view === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     });
-    document.title = name === 'daily' ? 'Daily Dash | Alphabet Dash' : name === 'practice' ? 'Practice | Alphabet Dash' : name === 'faq' ? 'FAQ | Alphabet Dash' : 'Type the Alphabet Game | Free Alphabet Typing Test | Alphabet Dash';
+    document.title = name === 'daily' ? 'Daily Dash | Alphabet Dash' : name === 'practice' ? 'Practice | Alphabet Dash' : name === 'faq' ? 'FAQ | Alphabet Dash' : 'Alphabet Dash | Type the Alphabet Game';
     $('msg').textContent = '';
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     modes[name].enter(arg);
