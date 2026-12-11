@@ -227,7 +227,7 @@ html.reduce-motion .faq summary::after { transition: none; }
     <button class="btn tgl" id="t-shadow" type="button" role="switch" aria-checked="true">Shadow Best</button>
     <button class="btn tgl" id="t-hard" type="button" role="switch" aria-checked="false">Hard Mode</button>
     <button class="icon-btn" id="reset-all" type="button" aria-label="Reset all statistics" data-tip="Reset all statistics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-    <button class="icon-btn" id="export" type="button" aria-label="Export statistics as JSON" data-tip="Export / save as JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button>
+    <button class="icon-btn" id="export" type="button" aria-label="Export statistics as JSON" data-tip="Export as JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button>
     <label class="icon-btn" for="import" role="button" aria-label="Import statistics from JSON" data-tip="Import from JSON" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg></label>
     <input class="sr" id="import" type="file" accept="application/json,.json">
   </div>
@@ -1067,7 +1067,7 @@ var Typing = (function () {
     var offs = stamps.map(function (x) { return Math.round((x - stamps[0]) * 10) / 10; });
     if (offs.length !== 26 || (siteBest !== null && offs[25] >= siteBest)) return;
     siteFetch({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stamps: offs }) }).then(function (d) {
-      if (!d || typeof d.time_ms !== 'number') return;
+      if (!d || typeof d.time_ms !== 'number') { note.textContent = 'Could not save to the site record.'; return; }
       siteBest = d.time_ms; renderSite();
       if (d.updated) note.textContent = 'New site record!';
     });
@@ -1532,7 +1532,7 @@ var Typing = (function () {
   $('export').addEventListener('click', function () {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([Store.exportJSON()], { type: 'application/json' }));
-    a.download = 'alphabet-dash-stats.json';
+    a.download = 'alphabet-dash-stats-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json';
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
