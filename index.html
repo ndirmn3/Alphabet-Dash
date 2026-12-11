@@ -1664,8 +1664,7 @@ function rubberPull(offset, delta) {
 function rubberDocSurfaces() {
     if (!rubber.doc.surfaces.length) {
         const page = document.querySelector('.page');
-        const footer = document.querySelector('.site-footer');
-        rubber.doc.surfaces = page && footer ? [page, footer] : Array.from(document.querySelectorAll('.page, .site-footer'));
+        rubber.doc.surfaces = page ? [page] : [];
         rubber.doc.surfaces.forEach(surface => surface.classList.add('rubber-surface'));
     }
     return rubber.doc.surfaces;
@@ -2006,5 +2005,6 @@ if (document.readyState === 'loading') {
     initRubberBand();
 }
 </script>
+<script src="/footer.js" defer></script>
 </body>
 </html>
