@@ -1512,13 +1512,12 @@ var Typing = (function () {
     if (!key) return;
     var s = Store.load(key), f = Store.fmt;
     var daily = view === 'daily', rated = daily || key === 'words';
-    $('pb').hidden = rated;
+    
     $('stats-title').textContent = view === 'practice' ? 'Statistics · ' + (key === 'words' ? 'WORD DASH' : brief(modes.practice.current())) : 'Statistics';
-    $('pb').textContent = 'Personal best: ' + (s.best === null ? '–' : s.best.toFixed(daily ? 3 : 4) + 's');
+    $('pb').textContent = rated ? 'Best WPM: ' + (s.bestWpm === null ? '–' : Math.round(s.bestWpm)) : 'Personal best: ' + (s.best === null ? '–' : s.best.toFixed(4) + 's');
     $('stats-list').innerHTML = !rated
       ? row('Average', f(Store.average(s), 4)) + row('Average Accuracy', pct(s.avgAcc)) + row('Runs', s.runs)
-      : row('Best WPM', s.bestWpm === null ? '–' : Math.round(s.bestWpm)) +
-        row('Average WPM', s.avgWpm === null ? '–' : Math.round(s.avgWpm)) +
+      : row('Average WPM', s.avgWpm === null ? '–' : Math.round(s.avgWpm)) +
         row('Average Accuracy', pct(s.avgAcc)) +
         row('Runs', s.runs);
     placeCard();
