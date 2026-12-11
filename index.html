@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alphabet Dash – Type the Alphabet A to Z Fast</title>
-<meta name="description" content="Alphabet Dash: type A to Z as fast as you can, then take on the Daily Dash and practice challenges. Free typing speed game.">
+<title>Type the Alphabet Game – Free Alphabet Typing Test | Alphabet Dash</title>
+<meta name="description" content="Free type the alphabet game: type A to Z as fast as you can and race your personal best. Plus a daily typing challenge and practice drills. No signup.">
 <link rel="canonical" href="https://alphabetdash.party/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Alphabet Dash – Type the Alphabet A to Z Fast">
+<meta property="og:title" content="Type the Alphabet Game – Free Alphabet Typing Test | Alphabet Dash">
 <meta property="og:description" content="Type A to Z as fast as you can, then take on the Daily Dash.">
 <meta property="og:url" content="https://alphabetdash.party/">
+<meta property="og:image" content="https://alphabetdash.party/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"What is Alphabet Dash?","acceptedAnswer":{"@type":"Answer","text":"Alphabet Dash is a free typing game. Type the letters A to Z as fast as you can and try to beat your personal best. It also has a Daily Dash and Practice drills."}},
@@ -104,7 +106,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .intervals.side #iv-list { flex: 1 1 auto; }
 *, *::before, *::after { corner-shape: squircle; }
 .iv-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
-.iv-head h2 { margin: 0; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.iv-tabs { display: flex; gap: 1rem; }
+.iv-tab { border: 0; background: none; padding: .2rem 0; cursor: pointer; font: inherit; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.iv-tab[aria-selected="true"] { color: var(--ink); box-shadow: 0 1px 0 var(--accent); }
+#iv-list .iv-empty { color: var(--mute); font-style: italic; border-bottom: 0; }
 .iv-head .btn { padding: .3rem .6rem; font-size: .76rem; }
 #iv-list { list-style: none; margin: 0; padding: 0 .4rem 0 0; overflow-y: auto; min-height: 0; overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
 #iv-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px dashed var(--line); font-family: var(--serif); }
@@ -230,7 +235,7 @@ html.reduce-motion .faq summary::after { transition: none; }
       <p class="note" id="a-note"></p>
     </section>
     <aside class="intervals" id="iv" aria-label="Letter intervals" hidden>
-      <div class="iv-head"><h2>Letter intervals</h2><button class="btn" id="iv-sort" type="button"></button></div>
+      <div class="iv-head"><div class="iv-tabs" role="tablist" aria-label="Letter intervals"><button class="iv-tab" role="tab" type="button" data-t="cur" aria-selected="false">Current</button><button class="iv-tab" role="tab" type="button" data-t="best" aria-selected="false">Best</button></div><button class="btn" id="iv-sort" type="button"></button></div>
       <ol id="iv-list" class="stats-body" tabindex="0"></ol>
     </aside>
     </div>
@@ -312,7 +317,7 @@ html.reduce-motion .faq summary::after { transition: none; }
   </section>
   <input id="capture" aria-label="Typing input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1">
 </main>
-<footer class="site-footer"><nav aria-label="More" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;font-size:.85rem;color:var(--mute)"><a href="/alphabet-typing-test/">Alphabet typing test</a><a href="/daily-typing-challenge/">Daily typing challenge</a><a href="/typing-practice/">Typing practice</a></nav></footer>
+<footer class="site-footer"><nav aria-label="More" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;font-size:.85rem;color:var(--mute)"><a href="/alphabet-typing-test/">Alphabet typing test</a><a href="/daily-typing-challenge/">Daily typing challenge</a><a href="/typing-practice/">Typing practice</a><a href="/average-time-to-type-the-alphabet/">Average time to type the alphabet</a></nav></footer>
 
 <div class="overlay" id="confirm-overlay" hidden>
   <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="c-title" aria-describedby="c-body">
@@ -774,7 +779,7 @@ var Store = (function () {
     s.best = num(r.best); s.bestWpm = num(r.bestWpm);
     s.runs = Math.floor(num(r.runs) || 0);
     s.bestStamps = s.best !== null && Array.isArray(r.bestStamps) && r.bestStamps.length > 0 && r.bestStamps.length <= 5000 &&
-      r.bestStamps.every(function (x) { return typeof x === 'number' && isFinite(x) && x >= 0; }) ? r.bestStamps.map(function (x) { return Math.round(x); }) : null;
+      r.bestStamps.every(function (x) { return typeof x === 'number' && isFinite(x) && x >= 0; }) ? r.bestStamps.map(function (x) { return Math.round(x * 10) / 10; }) : null; // 0.1 ms = 4 decimal places of a second
     s.avg = num(r.avg) !== null ? r.avg : s.runs && num(r.total) !== null ? r.total / s.runs : null;
     if (!s.runs) s.avg = null;
     s.avgWpm = num(r.avgWpm); s.avgAcc = num(r.avgAcc);
@@ -798,7 +803,7 @@ var Store = (function () {
   function record(mode, r) {
     if (NOTIME[mode]) return { stats: recordRated(mode, r), isBest: false };
     var s = load(mode), isBest = s.best === null || r.time < s.best;
-    if (isBest) { s.best = r.time; s.bestStamps = r.stamps && r.stamps.length ? r.stamps.map(function (x) { return Math.round(x - r.stamps[0]); }) : null; }
+    if (isBest) { s.best = r.time; s.bestStamps = r.stamps && r.stamps.length ? r.stamps.map(function (x) { return Math.round((x - r.stamps[0]) * 10) / 10; }) : null; }
     if (r.wpm != null && (s.bestWpm === null || r.wpm > s.bestWpm)) s.bestWpm = r.wpm;
     s.avg = s.runs ? (s.avg * s.runs + r.time) / (s.runs + 1) : r.time;
     if (r.acc != null) s.avgAcc = mean(s.avgAcc, s.runs, r.acc);
@@ -924,7 +929,9 @@ var Typing = (function () {
     if (this.done || this.pos >= this.o.target.length) return;
     var want = this.o.target.charAt(this.pos);
     var ok = this.o.caseSensitive ? ch === want : ch.toLowerCase() === want.toLowerCase();
-    if (!ok) { this.errors++; Sound.play(false); if (this.o.onWrong) this.o.onWrong(this.pos, ch); if (!(this.o.hard && this.o.hard())) return; }
+    var hard = this.o.hard && this.o.hard();
+    if (!ok && !this.t0 && !hard) return; // nothing is counted until the first correct key starts the run
+    if (!ok) { this.errors++; Sound.play(false); if (this.o.onWrong) this.o.onWrong(this.pos, ch); if (!hard) return; }
     var now = performance.now();
     if (!this.t0) { this.t0 = now; if (this.o.onStart) this.o.onStart(); }
     this.stamps.push(now); if (ok) Sound.play(true);
@@ -980,7 +987,7 @@ var Typing = (function () {
   var view = 'alphabet', modes = {}, WORDS_ID = '\u0000words'; // not typeable, so no custom practice can collide
   function showErrs(id, n) { $(id).textContent = n ? n + (n === 1 ? ' error' : ' errors') : ''; }
   function hint(el, ch) { el.textContent = 'Press '; var k = document.createElement('kbd'); k.textContent = ch; el.appendChild(k); el.appendChild(document.createTextNode(' to begin')); }
-  var ivData = {}, ivSort = 0, SORTS = ['Longest Delay', 'Shortest Delay', 'Alphabetical'];
+  var ivData = {}, ivTab = {}, ivSort = 0, SORTS = ['Longest Delay', 'Shortest Delay', 'Alphabetical'];
 
   function paintFn(getSpans, ghost) {
     return function (pos) {
@@ -1060,7 +1067,7 @@ var Typing = (function () {
         $('stage-alphabet').classList.add('finished');
         $('a-hint').innerHTML = 'Press <kbd>Enter</kbd> to go again';
         var res = Store.record('alphabet', { time: time, stamps: r.stamps, acc: r.acc }); ghost.set(-1);
-        ivData.alphabet = Typing.intervals(r.stamps, TARGET.toUpperCase());
+        ivData.alphabet = Typing.intervals(r.stamps, TARGET.toUpperCase()); ivTab.alphabet = 'cur';
         if (res.isBest && res.stats.runs > 1) $('a-note').textContent = 'New personal best!';
         renderStats();
       }
@@ -1214,7 +1221,7 @@ var Typing = (function () {
           $('stage-practice').classList.add('finished');
           $('p-hint').innerHTML = 'Press <kbd>Enter</kbd> to go again';
           var res = Store.record('practice:' + cur, { time: time, stamps: r.stamps, acc: r.acc }); ghost.set(-1);
-          ivData['practice:' + cur] = Typing.intervals(r.stamps, shown);
+          ivData['practice:' + cur] = Typing.intervals(r.stamps, shown); ivTab['practice:' + cur] = 'cur';
           if (res.isBest && res.stats.runs > 1) $('p-note').textContent = 'New personal best!';
           renderStats();
         }
@@ -1408,12 +1415,27 @@ var Typing = (function () {
       var top = stage.offsetTop + stage.offsetHeight;
       card.style.cssText = 'top:' + top + 'px;height:' + (rb.offsetTop + rb.offsetHeight - top) + 'px;left:' + left + 'px;width:' + w + 'px';
     } else card.style.cssText = 'top:' + (st.offsetTop + st.offsetHeight + 16) + 'px';
-  }  function renderIntervals() {
-    var key = statsKey(), data = view !== 'daily' && key && ivData[key], card = $('iv');
-    card.hidden = !data;
-    if (data) { $('stats').after(card); placeCard(); }
-    if (!data) return;
+  }
+  function ivTarget(key) { return key === 'alphabet' ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : Store.shown(key.slice(9)); }
+  function renderIntervals() {
+    var key = statsKey(), card = $('iv'), on = key === 'alphabet' || (key && key.indexOf('practice:') === 0);
+    card.hidden = !on;
+    if (!on) return;
+    $('stats').after(card); placeCard();
+    // Current = this session's last run; Best = the saved fastest run (the same stamps Shadow Best replays).
+    var cur = ivData[key] || null, bs = Store.load(key).bestStamps, best = bs ? Typing.intervals(bs, ivTarget(key)) : null;
+    var tab = ivTab[key] || (cur ? 'cur' : 'best');
+    if (tab === 'cur' && !cur) tab = 'best';
+    var data = tab === 'cur' ? cur : best;
+    document.querySelectorAll('#iv .iv-tab').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.t === tab)); });
+    $('iv-sort').hidden = !data;
     $('iv-sort').textContent = SORTS[ivSort];
+    if (!data) {
+      var empty = document.createElement('li'); empty.className = 'iv-empty';
+      empty.textContent = tab === 'cur' ? 'Finish a run to see its intervals.' : 'No best run saved yet.';
+      $('iv-list').textContent = ''; $('iv-list').appendChild(empty);
+      return;
+    }
     var items = data.slice().sort(ivSort === 0 ? function (a, b) { return b.t - a.t; }
       : ivSort === 1 ? function (a, b) { return a.t - b.t; }
       : function (a, b) { return a.label < b.label ? -1 : a.label > b.label ? 1 : 0; });
@@ -1427,6 +1449,9 @@ var Typing = (function () {
     ol.scrollTop = top;
   }
   window.addEventListener('resize', placeCard);
+  document.querySelectorAll('#iv .iv-tab').forEach(function (b) {
+    b.addEventListener('click', function () { ivTab[statsKey()] = b.dataset.t; b.blur(); renderIntervals(); });
+  });
   $('iv-sort').addEventListener('click', function () { ivSort = (ivSort + 1) % SORTS.length; this.blur(); renderIntervals(); });
   function renderStats() {
     renderIntervals();
@@ -1495,7 +1520,7 @@ var Typing = (function () {
     document.querySelectorAll('[data-view]').forEach(function (a) {
       if (a.classList.contains('nav-link')) { if (a.dataset.view === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     });
-    document.title = name === 'daily' ? 'Daily Dash — Alphabet Dash' : name === 'practice' ? 'Practice — Alphabet Dash' : name === 'faq' ? 'FAQ — Alphabet Dash' : 'Alphabet Dash';
+    document.title = name === 'daily' ? 'Daily Dash — Alphabet Dash' : name === 'practice' ? 'Practice — Alphabet Dash' : name === 'faq' ? 'FAQ — Alphabet Dash' : 'Type the Alphabet Game – Free Alphabet Typing Test | Alphabet Dash';
     $('msg').textContent = '';
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     modes[name].enter(arg);
