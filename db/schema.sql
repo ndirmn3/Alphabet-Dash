@@ -1,13 +1,13 @@
+-- current fastest run (single row)
 CREATE TABLE IF NOT EXISTS record (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   time_ms REAL NOT NULL,
-  stamps TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
 
+-- every run that ever set a record, for trends
 CREATE TABLE IF NOT EXISTS record_history (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   time_ms REAL NOT NULL,
-  stamps TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
