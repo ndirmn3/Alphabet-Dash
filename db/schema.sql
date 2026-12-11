@@ -11,3 +11,10 @@ CREATE TABLE IF NOT EXISTS record_history (
   time_ms REAL NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+-- best WPM per Daily Dash number; rows are deleted 5 days after their day ends
+CREATE TABLE IF NOT EXISTS daily_best (
+  day INTEGER PRIMARY KEY,
+  wpm REAL NOT NULL,
+  created_at INTEGER NOT NULL
+);
