@@ -19,11 +19,13 @@
 {"@type":"Question","name":"What is a fast time to type the alphabet?","acceptedAnswer":{"@type":"Answer","text":"Under about 3.3 seconds puts you in the estimated top 10%, and under 2.8 seconds in the top 5%. Your own personal best is still the most useful benchmark."}}]}</script>
 </head>
 <body>
-<header><a href="/">Alphabet Dash</a></header>
+<header class="nav"><a class="brand" href="/"><img src="/images/favicon.png" alt="" width="28" height="28">Alphabet Dash</a><a class="nav-link" href="/#daily">Daily Dash</a><a class="nav-link" href="/#practice">Practice</a><a class="nav-link" href="/#faq">FAQ</a></header>
 <main>
   <h1>Average time to type the alphabet</h1>
   <p>The median time to type A to Z is about 6 seconds. Half of typists are faster and half are slower. The middle half of typists finish between 4.5 and 8.5 seconds.</p>
   <p class="note">These percentiles are estimates, not measured data. Keyboard, device and how often you have typed the alphabet before all move the numbers.</p>
+
+  <p class="wr" id="wr" hidden>Current site record: <b id="wr-time"></b></p>
 
   <h2>Estimated percentiles</h2>
   <table>
@@ -45,6 +47,13 @@
   <p>To compare yourself with the table, take the <a href="/alphabet-typing-test/">alphabet typing test</a>.</p>
   <a class="play" href="/#alphabet">Type the alphabet now</a>
 </main>
-<footer><a href="/">Home</a><a href="/alphabet-typing-test/">Alphabet typing test</a><a href="/daily-typing-challenge/">Daily typing challenge</a><a href="/typing-practice/">Typing practice</a><a href="/privacy/">Privacy</a></footer>
+<footer class="site-footer"><nav class="foot-nav" aria-label="More"><a href="/">Home</a><a href="/alphabet-typing-test/">Alphabet typing test</a><a href="/daily-typing-challenge/">Daily typing challenge</a><a href="/typing-practice/">Typing practice</a><a href="/average-time-to-type-the-alphabet/">Average time to type the alphabet</a><a href="/privacy/">Privacy</a></nav></footer>
+<script>
+fetch('/api/record').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+  if (!d || typeof d.time_ms !== 'number') return;
+  document.getElementById('wr-time').textContent = (d.time_ms / 1000).toFixed(4) + 's';
+  document.getElementById('wr').hidden = false;
+}).catch(function () {});
+</script>
 </body>
 </html>
