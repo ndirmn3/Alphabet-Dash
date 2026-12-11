@@ -24,6 +24,10 @@ export async function onRequestPost({ request, env }) {
      ON CONFLICT(id) DO UPDATE SET time_ms = excluded.time_ms, stamps = excluded.stamps, created_at = excluded.created_at
      WHERE excluded.time_ms < record.time_ms`
   ).bind(run.time_ms, JSON.stringify(run.stamps), Math.floor(Date.now() / 1000)).run();
+  if (res.meta.changes > 0) {
+    // keep every record ever set, so trends can be charted
+    await env.DB.prepare('INSERT INTO record_history (time_ms, stamps, created_at) SELECT time_ms, stamps, created_at FROM record WHERE id = 1').run();
+  }
   const row = await current(env.DB);
   return json({ updated: res.meta.changes > 0, time_ms: row.time_ms });
 }
