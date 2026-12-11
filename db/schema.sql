@@ -4,3 +4,10 @@ CREATE TABLE IF NOT EXISTS record (
   stamps TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS record_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  time_ms REAL NOT NULL,
+  stamps TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
