@@ -12,7 +12,9 @@
 <meta property="og:url" content="https://alphabetdash.party/">
 <meta property="og:image" content="https://alphabetdash.party/images/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/images/favicon.png">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"What is Alphabet Dash?","acceptedAnswer":{"@type":"Answer","text":"Alphabet Dash is a free typing game. Type the letters A to Z as fast as you can and try to beat your personal best. It also has a Daily Dash and Practice drills."}},
 {"@type":"Question","name":"How do I play?","acceptedAnswer":{"@type":"Answer","text":"Just start typing. The timer starts on your first letter, so there is no start button. Type A to Z in order; if you hit a wrong key nothing moves, so type the right letter again. Press Enter to restart at any time."}},
@@ -172,7 +174,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 html.reduce-motion .rubber-surface { transform: none !important; translate: none !important; transition: none !important; }
 
 .chars .ch.bad { color: var(--bad); }
-html.hard .chars .ch.cur { color: var(--mute); box-shadow: 0 .09em 0 0 var(--mute); }
 .chars { position: relative; }
 .ghost-caret { position: absolute; left: 0; top: 0; width: 2px; background: var(--mute); pointer-events: none; }
 .tip { margin: 1.2rem 0 0; color: var(--mute); font-size: .82rem; }
@@ -1569,7 +1570,6 @@ var Typing = (function () {
 
   var PRESETS = [10, 20, 30, 50], otherOpen = false;
   function syncToggles() {
-    document.documentElement.classList.toggle('hard', Settings.v('hardMode'));
     [['t-shadow', 'shadowBest'], ['t-hard', 'hardMode'], ['t-punct', 'punctuation']].forEach(function (p) { $(p[0]).setAttribute('aria-checked', String(Settings.v(p[1]))); });
     var n = Settings.v('wordCount'), custom = PRESETS.indexOf(n) < 0, other = $('w-other');
     document.querySelectorAll('#w-count button[data-n]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.n === n)); });
